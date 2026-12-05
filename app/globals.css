@@ -193,6 +193,16 @@ html.motion .scrub-word {
   border-radius: 0 0 50% 50% / 0 0 100% 100%;
 }
 
+/* Full-screen menu: use the large viewport height so nothing shows through behind mobile
+   browser toolbars, and keep the bottom edge flat. */
+.site-menu {
+  bottom: auto;
+  height: 100lvh;
+}
+.site-menu::after {
+  border-radius: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .loader {
     display: none !important;
