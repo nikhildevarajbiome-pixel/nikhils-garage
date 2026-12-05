@@ -557,3 +557,106 @@ html.has-cursor * {
     font-family: var(--font-noto-tamil), "Tamil Sangam MN", "Nirmala UI", "Noto Sans Tamil", sans-serif;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/*  F1 track (components/sections/F1Track.tsx)                                 */
+/* -------------------------------------------------------------------------- */
+
+.f1-track {
+  --car-w: clamp(220px, 34vw, 460px);
+  --car-x: -100%;
+  --spin: 0deg;
+  height: calc(var(--car-w) / 4 + 2.5rem);
+}
+
+/* Racing line: a faint kerb with a dashed centre line */
+.f1-track-line {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 1rem;
+  height: 1px;
+  background: rgb(255 255 255 / 0.12);
+}
+.f1-track-line::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0.6rem;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.18) 0 28px, transparent 28px 56px);
+}
+
+.f1-car {
+  position: absolute;
+  left: 0;
+  bottom: calc(1rem - 2px);
+  width: var(--car-w);
+  transform: translate3d(var(--car-x), 0, 0);
+  will-change: transform;
+}
+
+.f1-car-body {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.55));
+}
+.f1-car-body > img:first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+.f1-wheel {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(var(--spin));
+  will-change: transform;
+  user-select: none;
+}
+
+/* Only the car facing the direction of travel is shown */
+.f1-car-left {
+  visibility: hidden;
+}
+.f1-track[data-dir="left"] .f1-car-right {
+  visibility: hidden;
+}
+.f1-track[data-dir="left"] .f1-car-left {
+  visibility: visible;
+}
+
+/* Speed streaks trail behind the car while it moves */
+.f1-streaks {
+  position: absolute;
+  bottom: 22%;
+  height: 32%;
+  width: 45%;
+  right: 96%;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: repeating-linear-gradient(
+    180deg,
+    transparent 0 4px,
+    rgb(0 210 190 / 0.55) 4px 6px,
+    transparent 6px 11px
+  );
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.f1-track[data-dir="left"] .f1-streaks {
+  right: auto;
+  left: 96%;
+  mask-image: linear-gradient(270deg, transparent, #000);
+}
+.f1-track[data-moving="true"] .f1-streaks {
+  opacity: 1;
+}
+
+/* Reduced motion: park the car in the middle */
+.f1-track[data-parked="true"] {
+  --car-x: calc((100vw - var(--car-w)) / 2);
+}
