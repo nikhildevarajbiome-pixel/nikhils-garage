@@ -33,6 +33,23 @@ const VIDEO_FRAME = {
   "krishna-vaibhav": 3,
 };
 
+// Sites whose top-of-page hero is not representative: take the hero shots at this section instead.
+const HERO_SECTION = {
+  "beauty-trendz": "#transformations",
+};
+
+async function scrollToSection(page, selector) {
+  if (!selector) return;
+  await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    const header = document.querySelector("header");
+    const offset = header && getComputedStyle(header).position !== "static" ? header.offsetHeight : 0;
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - offset);
+  }, selector);
+  await delay(1200);
+}
+
 async function freezeVideo(page, seconds) {
   if (seconds === undefined) return;
   await page.evaluate(async (t) => {
@@ -121,7 +138,10 @@ async function capture(browser, project, kind) {
 
     await dismissOverlays(page);
     await freezeVideo(page, VIDEO_FRAME[project.slug]);
+    await scrollToSection(page, HERO_SECTION[project.slug]);
     await save(`${kind}-hero`, await page.screenshot({ type: "png" }));
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await delay(600);
     await save(
       `${kind}-full`,
       await page.screenshot({

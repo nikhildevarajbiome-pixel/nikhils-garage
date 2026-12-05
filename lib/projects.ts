@@ -66,11 +66,14 @@ export interface Project {
   colors: ProjectColors;
   typeface: "sans" | "serif";
   featured: boolean;
+  /** Shown only in the horizontal project gallery (still has its own case-study page). */
+  galleryOnly: boolean;
   order: number;
   status: ProjectStatus;
 }
 
-type ProjectRecord = Omit<Project, "screens" | "domain" | "video"> & {
+type ProjectRecord = Omit<Project, "screens" | "domain" | "video" | "galleryOnly"> & {
+  galleryOnly?: boolean;
   featureShots?: number;
   videoQuery: string;
   /** Set to true to keep a project in the data but leave it off the site. */
@@ -124,6 +127,7 @@ const records: ProjectRecord[] = [
     slug: "beauty-trendz",
     name: "Beauty Trendz",
     url: "https://beautytrendz.in",
+    screensVersion: 2,
     industry: "Beauty & Wellness",
     type: "Premium salon website",
     summary:
@@ -308,10 +312,11 @@ const records: ProjectRecord[] = [
     technologies: [],
     colors: { background: "#D9E2D0", foreground: "#1D2B22", accent: "#5F8A5E" },
     typeface: "serif",
-    featured: true,
+    featured: false,
     order: 7,
-    // Not in the current list of client sites — set to false to show it again.
-    hidden: true,
+    // Appears only as the last card of the project gallery, not in the featured stack or directory.
+    galleryOnly: true,
+    screensVersion: 2,
     status: "live",
   },
 ];
@@ -371,8 +376,9 @@ function hostname(url: string): string {
 export const projects: Project[] = records
   .filter((record) => !record.hidden)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  .map(({ featureShots = 3, videoQuery, hidden, screensVersion = 1, ...record }) => ({
+  .map(({ featureShots = 3, videoQuery, hidden, screensVersion = 1, galleryOnly = false, ...record }) => ({
     ...record,
+    galleryOnly,
     domain: hostname(record.url),
     screens: buildScreens(record.slug, record.name, featureShots, screensVersion),
     video: buildVideo(record.slug, videoQuery),
@@ -384,7 +390,12 @@ export function getProjects(): Project[] {
 }
 
 export function getFeaturedProjects(): Project[] {
-  return projects.filter((p) => p.featured);
+  return projects.filter((p) => p.featured && !p.galleryOnly);
+}
+
+/** Projects listed in the "All work" directory (everything except gallery-only projects). */
+export function getDirectoryProjects(): Project[] {
+  return projects.filter((p) => !p.galleryOnly);
 }
 
 export function getProject(slug: string): Project | undefined {
