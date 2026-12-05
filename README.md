@@ -1,228 +1,106 @@
-# Nikhil's Garage
+# Nikhil Devaraj — Portfolio
 
-A cinematic, interactive personal site — not a resume, a world. Built with **React + Vite + Three.js (React Three Fiber) + GSAP-ready CSS transitions**.
+Premium dark editorial portfolio. Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · GSAP + ScrollTrigger · Lenis.
 
----
+Fully responsive: tested on every page at 1920, 1440, 1280, 1024, 768, 430, 390, 375 and 320 px wide
+(no horizontal scrolling, no console errors). Desktop (≥1024px) gets the pinned scroll experience; phones and
+tablets get native touch scrolling, lighter video files and simpler reveals.
 
-## 1. Run it locally (VS Code)
+## Client work shown
+
+| Project | Live site |
+| --- | --- |
+| Seema Enterprises | seementerprise.com |
+| Beauty Trendz | beautytrendz.in |
+| Shri Krishna Vaibhav | krishnavaibhav.food |
+| SDM Car Care | sdmcarcare.site |
+| KN Construction | knconstruction.site |
+| Brindavana | brindavana.food |
+
+Yoga Sattva is still in `lib/projects.ts` but marked `hidden: true`; set it to `false` to show it again.
+
+## Nikhil's Garage (personal site)
+
+The earlier personal site (React + Vite + Three.js) now lives in [`garage/`](garage/). It is unchanged and can be
+deployed as its own Vercel project by setting the project's **Root Directory** to `garage`.
+
+## Run locally
 
 ```bash
-# 1. Open this folder in VS Code
-# 2. Open a terminal (Terminal → New Terminal) and run:
 npm install
-npm run dev
+npm run capture        # one-time: real screenshots of the client sites (needs: npx playwright install chromium)
+npm run dev            # http://localhost:3000
 ```
 
-Then open the URL shown in the terminal (usually `http://localhost:5173`).
-
-Every time you save a file, the browser updates instantly — no refresh needed.
-
----
-
-## 2. Edit your personal information
-
-**Almost everything on the site is controlled from one file:**
-
-```
-src/data/personalData.js
-```
-
-Open it and change:
-- Name, nickname, age, location, education, tagline
-- About Me paragraphs
-- Childhood section text/themes
-- F1 & motorsport favorites (driver, teams, car)
-- Go-karting venue
-- Garage (dream car / bike / racing interest)
-- PC setup title
-- Future dream text
-- Social links: Instagram, email, LinkedIn, GitHub, WhatsApp number
-
-You generally never need to touch component code just to change your info.
-
----
-
-## 3. Where to put your photos
-
-Put your 3 personal photos here, replacing the placeholders:
-
-```
-public/images/profile-1.jpg
-public/images/profile-2.jpg
-public/images/profile-3.jpg
-```
-
-Keep the same file names, or change the `profileImages` array in
-`src/data/personalData.js` to point at new file names.
-
-These photos are used in the **About Me** holographic card and the
-**My Memories** gallery.
-
----
-
-## 4. Where to put your PC setup image
-
-```
-public/images/pc-setup.jpg
-```
-
-Or update `pcSetup.image` in `src/data/personalData.js` to a different path.
-
----
-
-## 5. Where to put your Go-Karting certificate
-
-```
-public/images/go-karting-certificate.jpg
-```
-
-Or update `goKarting.certificateImage` in `src/data/personalData.js`.
-Clicking "View Certificate" in the F1 & Motorsports section opens it in a modal.
-
----
-
-## 6. Adding videos
-
-Open `src/data/personalData.js` and add entries to the `videos` array:
-
-```js
-videos: [
-  // A local video file placed in /public/videos/
-  { type: "file", src: "/videos/trackday.mp4", title: "Track Day", poster: "/images/profile-1.jpg" },
-
-  // A YouTube video (use just the video ID from the URL)
-  { type: "youtube", id: "dQw4w9WgXcQ", title: "Go-Karting Highlights" },
-],
-```
-
-Local video files go in:
-
-```
-public/videos/
-```
-
-The **My Memories** section will automatically render a thumbnail grid;
-clicking a card opens the video full-screen in a modal.
-
----
-
-## 7. Replacing the 3D F1 car with your own model
-
-The current F1 car (`src/components/F1Car.jsx`) is built from primitive
-3D shapes — no licensed Ferrari/Mercedes model is embedded, for legal
-reasons. To use your own model:
-
-1. Get a `.glb` (glTF binary) 3D model file of a car.
-2. Place it at `public/models/f1-car.glb`
-3. In `src/sections/Hero.jsx`, replace the `<F1Car hovered={hovered} />` line with:
-
-```jsx
-import { useGLTF } from "@react-three/drei";
-
-function MyCarModel(props) {
-  const { scene } = useGLTF("/models/f1-car.glb");
-  return <primitive object={scene} scale={1} {...props} />;
-}
-
-// then inside <Suspense fallback={<F1Car hovered={hovered} />}>
-<MyCarModel />
-```
-
-Wrapping it in `<Suspense>` with the procedural car as a fallback means
-the page still shows something while your model streams in.
-
----
-
-## 8. Changing colors / fonts
-
-Open `src/styles/tokens.css`. Every color, font, and spacing value used
-across the whole site is defined there as a CSS variable — change once,
-updates everywhere.
-
----
-
-## 9. Sound (optional, off by default)
-
-The sound toggle button (bottom-right) is silent until the visitor
-clicks it, per browser autoplay rules. To give it something to play,
-add an ambient loop at:
-
-```
-public/audio/ambience.mp3
-```
-
----
-
-## 10. Production build
+Production check:
 
 ```bash
-npm run build
+npm run lint && npm run typecheck
+npm run build && npm start
+npm run check          # Playwright smoke test against the running build (routes × 9 widths, overflow, images, console, links, menu)
 ```
 
-This creates an optimized static site in the `dist/` folder.
-Preview it locally with:
+Node 22.18+ is required for the helper scripts (they import `lib/projects.ts` directly).
+
+## Screenshots
+
+`public/projects/<slug>/` currently holds **generated illustrative project visuals** (one per project, cropped into hero/feature/full-page views; phone numbers removed) — not real captures of the live sites — the build
+environment could not reach the client sites. `npm run capture` replaces them with real 1440×900 desktop and
+390×844 (2×) mobile screenshots, full-page captures and three feature shots per site, converted to WebP.
+Selected sites only: `npm run capture -- sdm-car-care brindavana`. It never logs in or touches admin pages.
+
+After capturing real screenshots, set `previewsAreIllustrative: false` in `lib/site.ts` to remove the
+small "Illustrative preview" label from the device frames.
+
+## Video backdrops
+
+Each project has a cinematic backdrop clip behind its sticky showcase panel (the three featured projects) and
+behind its case-study intro (every project). Files live in `public/videos/<slug>/` (`hero.mp4`, `hero-mobile.mp4`, `poster.webp`).
+
+The current clips are slow, blurred pans over each project's own preview image (generated with ffmpeg), sitting
+under the project colour tint. They contain no placeholder text. To use real footage instead:
 
 ```bash
-npm run preview
+# Royalty-free, industry-specific (free key from pexels.com/api; queries are in lib/projects.ts → video.query)
+PEXELS_API_KEY=xxxx npm run videos:fetch -- --source=pexels
+
+# The clients' own footage, e.g. beautytrendz.in/1.mp4 — only with each client's permission
+npm run videos:fetch -- --source=client --i-have-permission beauty-trendz
 ```
 
----
+Both need `ffmpeg` on PATH; they transcode to muted H.264 (720p desktop, 480p mobile) and write a poster.
+Or drop your own `hero.mp4` / `hero-mobile.mp4` / `poster.webp` into the folder. `npm run videos:placeholders -- --force` regenerates the placeholders.
 
-## 11. Deploy to Vercel
+Behaviour (`components/projects/ProjectVideo.tsx`): muted, looped, `playsInline`; nothing downloads until the clip is near the
+viewport; plays only while visible; phones get the lighter file; reduced-motion and Data Saver users get the poster only;
+a missing file leaves the original design untouched. The project colour sits over the footage so palettes are unchanged.
 
-**Option A — Vercel CLI**
-```bash
-npm install -g vercel
-vercel
-```
-Follow the prompts. Vercel auto-detects Vite from `vercel.json`.
+## Where things live
 
-**Option B — GitHub + Vercel dashboard**
-```bash
-git init
-git add .
-git commit -m "Initial commit — Nikhil's Garage"
-git branch -M main
-git remote add origin <your-empty-github-repo-url>
-git push -u origin main
-```
-Then go to [vercel.com/new](https://vercel.com/new), import the repo,
-and click **Deploy**. No extra configuration needed — `vercel.json` and
-`vite.config.js` are already set up.
+| What | Where |
+| --- | --- |
+| Brand name, contact details, WhatsApp link, canonical URL | `lib/site.ts` (`NEXT_PUBLIC_SITE_URL` sets the domain) |
+| All project data (add a 7th here) | `lib/projects.ts` |
+| Animation helpers: matchMedia runner, Lenis handle, intro gate | `lib/animation-utils.ts` |
+| Loader, page curtain, cursor, magnetic, text reveals | `components/animations/` |
+| Sticky stack · horizontal gallery · directory | `components/sections/FeaturedStack.tsx`, `HorizontalGallery.tsx`, `ProjectDirectory.tsx` |
+| Case studies | `app/work/[slug]/page.tsx` |
+| Video layer | `components/projects/ProjectVideo.tsx`, `scripts/fetch-videos.mjs` |
 
----
+## Animation architecture
 
-## Project structure
+- **One loop.** Lenis runs with `autoRaf: false`; the GSAP ticker calls `lenis.raf()` and Lenis feeds `ScrollTrigger.update`.
+- **One cleanup path.** Every component builds its animations inside `runMedia()` (`gsap.matchMedia`), so tweens,
+  pins and listeners are reverted on unmount and whenever the viewport crosses a breakpoint. Desktop (≥1024px) gets the
+  full pinned experience; below that, native touch scrolling with light reveals; reduced motion gets none.
+- **Transforms and opacity only** (plus two-layer masks instead of `clip-path`).
+- **Loader** plays once per browser session (an inline script sets `html[data-loader]` before first paint); route changes use the curved curtain.
 
-```
-src/
-  components/     Reusable UI: Navigation, LoadingScreen, CustomCursor,
-                   SpaceBackground, F1Car, Modal, Reveal, Telemetry, SoundToggle
-  sections/       One file per page section (Hero, About, Childhood,
-                   Motorsport, Garage, Memories, Future, Contact)
-  data/           personalData.js — all your editable content
-  hooks/          useReducedMotion, useIsMobile, useScrollReveal
-  styles/         tokens.css (design variables), global.css (layout/animation)
+## Content notes — please review before publishing
 
-public/
-  images/         Your photos, PC setup shot, go-karting certificate
-  videos/         Local video files
-  models/         Optional .glb 3D model to replace the procedural car
-  audio/          Optional ambient sound loop
-```
-
----
-
-## Notes on what's built in
-
-- **Performance**: 3D effects automatically scale down on mobile (lower
-  pixel ratio, disabled environment reflections). `prefers-reduced-motion`
-  is respected everywhere — reveal animations, scroll cues, and sound bars
-  all simplify or disable themselves.
-- **Accessibility**: semantic HTML, visible keyboard focus states, alt
-  text on every image, all interactive elements are real buttons/links,
-  and nothing depends on hover alone.
-- **No invented biography**: only the information you provided is on the
-  site. Anywhere information was missing (PC specs, extra videos, GitHub
-  URL, WhatsApp number), it's left as a clearly marked editable placeholder
-  in `personalData.js` rather than invented.
+- Case-study copy is drafted only from the brief and the public pages; edit freely in `lib/projects.ts`.
+- `technologies` is empty for every project (nothing was verified), so the Technology block is hidden on case studies.
+- `unverifiedFeatures` lists brief items the live-site check did not find (Krishna Vaibhav: hero video, catering; SDM Car Care: before-and-after). They are not displayed.
+- Project colours are presentation colours; three were read from the sites' `theme-color` meta (Krishna Vaibhav, SDM Car Care, KN Construction).
+- Domains are used exactly as supplied (`seementerprise.com`, `beautytrendz.in`).
+- No testimonials, statistics, dates or experience claims are used anywhere.

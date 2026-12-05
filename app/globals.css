@@ -1,0 +1,559 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/*  Design tokens                                                      */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #0d0d0d;
+  --color-ink-2: #171717;
+  --color-paper: #f5f5f5;
+  --color-mute: #a1a1a1;
+  --color-accent: #455ce9;
+  --color-line: rgb(255 255 255 / 0.12);
+
+  --spacing-gutter: clamp(1.25rem, 4vw, 4rem);
+}
+
+@theme inline {
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Typographic utilities                                              */
+/* ------------------------------------------------------------------ */
+@utility display-xl {
+  font-size: clamp(2.5rem, 9.4vw, 11.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+}
+
+@utility display-l {
+  font-size: clamp(2.6rem, 6.4vw, 8rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+}
+
+@utility display-m {
+  font-size: clamp(1.9rem, 4.2vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+}
+
+@utility lead {
+  font-size: clamp(1.35rem, 2.9vw, 3.25rem);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+
+@utility eyebrow {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                               */
+/* ------------------------------------------------------------------ */
+html {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100svh;
+  overflow-x: clip;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 200;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* Loader scroll lock until the curtain lifts; returning visitors never see it */
+html[data-loader="show"] {
+  overflow: hidden;
+}
+html[data-loader="skip"] .loader,
+html[data-loader="done"] .loader {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Reveal system                                                      */
+/*  Elements are only hidden when JS is running AND motion is allowed. */
+/*  GSAP reveals them in the same tick it prepares them.               */
+/* ------------------------------------------------------------------ */
+html.motion .reveal-hide {
+  visibility: hidden;
+}
+
+.split-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.split-inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+html.motion .scrub-word {
+  opacity: 0.16;
+}
+
+.sr-only-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Curtain (loader + page transition + menu)                          */
+/*  The curved edges are pseudo-elements so only transforms animate.   */
+/* ------------------------------------------------------------------ */
+.curtain {
+  position: fixed;
+  inset: 0;
+  background: var(--curtain-bg, var(--color-ink));
+  will-change: transform;
+}
+.curtain::before,
+.curtain::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 12vh;
+  background: inherit;
+}
+.curtain::before {
+  bottom: 100%;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+.curtain::after {
+  top: 100%;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    display: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Cursor                                                             */
+/* ------------------------------------------------------------------ */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Components — layered so Tailwind utilities can override them       */
+/* ------------------------------------------------------------------ */
+@layer components {
+/* Magnetic buttons */
+.magnetic-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  overflow: hidden;
+  min-height: 3rem;
+  padding: 0.85rem 1.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--btn-border, var(--color-line));
+  background: var(--btn-bg, transparent);
+  color: var(--btn-fg, var(--color-paper));
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: color 0.4s ease, border-color 0.4s ease;
+}
+.magnetic-btn--circle {
+  width: clamp(8rem, 12vw, 11rem);
+  height: clamp(8rem, 12vw, 11rem);
+  padding: 0;
+  --btn-bg: var(--color-accent);
+  --btn-border: var(--color-accent);
+  --btn-fg: #fff;
+  --btn-fill: var(--color-paper);
+  --btn-fill-fg: var(--color-ink);
+}
+.magnetic-btn--solid {
+  --btn-bg: var(--color-accent);
+  --btn-border: var(--color-accent);
+  --btn-fg: #fff;
+  --btn-fill: var(--color-paper);
+  --btn-fill-fg: var(--color-ink);
+}
+.magnetic-btn--round {
+  width: 3.5rem;
+  height: 3.5rem;
+  min-height: 0;
+  padding: 0;
+}
+.magnetic-fill {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--btn-fill, var(--color-accent));
+  transform: translateY(102%);
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+}
+@media (hover: hover) {
+  .magnetic-btn:hover,
+  .magnetic-btn:focus-visible {
+    color: var(--btn-fill-fg, #fff);
+    border-color: var(--btn-fill, var(--color-accent));
+  }
+  .magnetic-btn:hover .magnetic-fill,
+  .magnetic-btn:focus-visible .magnetic-fill {
+    transform: translateY(0);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Links                                                              */
+/* ------------------------------------------------------------------ */
+.nav-link {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.35rem;
+  font-size: 0.95rem;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.nav-link:hover::after,
+.nav-link[aria-current="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.line-link {
+  position: relative;
+  display: inline-block;
+}
+.line-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.1em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.line-link:hover::after,
+.line-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Hero                                                               */
+/* ------------------------------------------------------------------ */
+.hairline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--color-line);
+  overflow: hidden;
+}
+.hairline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 22vh;
+  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: sweep 9s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  animation-delay: var(--sweep-delay, 0s);
+}
+@keyframes sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(520%);
+  }
+}
+
+.pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-accent);
+  animation: pulse 2.4s ease-out infinite;
+}
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+.scroll-cue {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 3.5rem;
+  background: var(--color-line);
+  overflow: hidden;
+}
+.scroll-cue::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 40%;
+  background: var(--color-paper);
+  animation: cue 2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+@keyframes cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(250%);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Project directory                                                  */
+/* ------------------------------------------------------------------ */
+@media (hover: hover) {
+  .dir-list li {
+    transition: opacity 0.4s ease;
+  }
+  .dir-list:has(a:hover) li:not(:has(a:hover)) {
+    opacity: 0.32;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Technology marquee                                                 */
+/* ------------------------------------------------------------------ */
+.marquee {
+  overflow: hidden;
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 48s) linear infinite;
+  will-change: transform;
+}
+.marquee--reverse .marquee-track {
+  animation-direction: reverse;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+  }
+  .marquee-dup {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Hamburger                                                          */
+/* ------------------------------------------------------------------ */
+.burger-line {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1.4rem;
+  height: 2px;
+  margin-left: -0.7rem;
+  background: #fff;
+  transition: transform 0.5s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.burger-line:nth-child(1) {
+  transform: translateY(-4px);
+}
+.burger-line:nth-child(2) {
+  transform: translateY(4px);
+}
+[aria-expanded="true"] .burger-line:nth-child(1) {
+  transform: translateY(0) rotate(45deg);
+}
+[aria-expanded="true"] .burger-line:nth-child(2) {
+  transform: translateY(0) rotate(-45deg);
+}
+
+}
+
+/* ------------------------------------------------------------------ */
+/*  Misc                                                               */
+/* ------------------------------------------------------------------ */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .hairline::after,
+  .scroll-cue::after,
+  .pulse-dot::after {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Loader greetings — one stage, five scripts                         */
+/*  Indic scripts need open tracking and taller lines for stacked      */
+/*  marks, so they opt out of the tight Latin settings.                */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .loader-stage {
+    position: relative;
+    height: 1.5em;
+    overflow: hidden;
+    font-size: clamp(3.25rem, 12.5vw, 12rem);
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .loader-word {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.22em;
+    white-space: nowrap;
+    will-change: transform, opacity;
+  }
+  .loader-word::before {
+    content: "";
+    flex: none;
+    width: 0.13em;
+    height: 0.13em;
+    border-radius: 50%;
+    background: var(--color-paper);
+  }
+  .loader-word[lang="en"] {
+    letter-spacing: -0.05em;
+  }
+  .loader-word:not([lang="en"]) {
+    letter-spacing: 0;
+    font-size: 0.8em;
+    font-feature-settings: "kern", "liga", "clig", "calt";
+    text-rendering: optimizeLegibility;
+  }
+  .loader-word[lang="hi"] {
+    font-family: var(--font-noto-devanagari), "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", sans-serif;
+  }
+  .loader-word[lang="kn"] {
+    font-family: var(--font-noto-kannada), "Kannada Sangam MN", "Nirmala UI", "Noto Sans Kannada", sans-serif;
+  }
+  .loader-word[lang="te"] {
+    font-family: var(--font-noto-telugu), "Kohinoor Telugu", "Telugu Sangam MN", "Nirmala UI", "Noto Sans Telugu", sans-serif;
+  }
+  .loader-word[lang="ta"] {
+    font-family: var(--font-noto-tamil), "Tamil Sangam MN", "Nirmala UI", "Noto Sans Tamil", sans-serif;
+  }
+}

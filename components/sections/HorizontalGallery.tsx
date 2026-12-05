@@ -1,0 +1,204 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { ArrowUpRight } from "lucide-react";
+import gsap from "gsap";
+import SplitText from "@/components/animations/SplitText";
+import MagneticButton from "@/components/ui/MagneticButton";
+import TransitionLink from "@/components/ui/TransitionLink";
+import { BrowserFrame } from "@/components/projects/DeviceFrames";
+import { runMedia } from "@/lib/animation-utils";
+import { formatIndex } from "@/lib/projects";
+import type { Project } from "@/lib/projects";
+
+/**
+ * Horizontal gallery of all projects.
+ * Desktop: the section pins and vertical scroll drives the track sideways (distance = real overflow,
+ * nothing padded). Images parallax inside their frames via containerAnimation.
+ * Mobile: a native touch-scrolling, snap-aligned strip — no pinning, no scroll trapping.
+ */
+export default function HorizontalGallery({ projects }: { projects: Project[] }) {
+  const rootRef = useRef<HTMLElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const scroller = scrollerRef.current;
+    const track = trackRef.current;
+    const bar = barRef.current;
+    const counter = counterRef.current;
+    if (!root || !scroller || !track || !bar || !counter) return;
+
+    return runMedia(root, (c) => {
+      const panels = gsap.utils.toArray<HTMLElement>("[data-g-panel]", root);
+      let current = 0;
+
+      const setCounter = (index: number) => {
+        if (index === current) return;
+        current = index;
+        counter.textContent = formatIndex(index + 1);
+        gsap.fromTo(counter, { yPercent: 45, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: "power3.out" });
+      };
+
+      if (c.desktop) {
+        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+
+        const tween = gsap.to(track, {
+          x: () => -distance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: root,
+            start: "top top",
+            end: () => "+=" + Math.round(distance() * 0.85),
+            pin: true,
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              gsap.set(bar, { scaleX: self.progress });
+              const x = Number(gsap.getProperty(track, "x")) || 0;
+              const center = -x + window.innerWidth / 2;
+              let best = 0;
+              let bestDistance = Infinity;
+              panels.forEach((panel, i) => {
+                const d = Math.abs(panel.offsetLeft + panel.offsetWidth / 2 - center);
+                if (d < bestDistance) {
+                  bestDistance = d;
+                  best = i;
+                }
+              });
+              setCounter(best);
+            },
+          },
+        });
+
+        panels.forEach((panel) => {
+          const img = panel.querySelector("[data-parallax]");
+          if (!img) return;
+          gsap.set(img, { scale: 1.2 });
+          gsap.fromTo(
+            img,
+            { xPercent: -7 },
+            {
+              xPercent: 7,
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: tween,
+                start: "left right",
+                end: "right left",
+                scrub: true,
+              },
+            },
+          );
+        });
+        return;
+      }
+
+      // Touch layout: update progress + counter from native horizontal scrolling.
+      const onScroll = () => {
+        const max = scroller.scrollWidth - scroller.clientWidth;
+        gsap.set(bar, { scaleX: max > 0 ? scroller.scrollLeft / max : 0 });
+        const center = scroller.scrollLeft + scroller.clientWidth / 2;
+        let best = 0;
+        let bestDistance = Infinity;
+        panels.forEach((panel, i) => {
+          const d = Math.abs(panel.offsetLeft + panel.offsetWidth / 2 - center);
+          if (d < bestDistance) {
+            bestDistance = d;
+            best = i;
+          }
+        });
+        setCounter(best);
+      };
+      scroller.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+      return () => scroller.removeEventListener("scroll", onScroll);
+    });
+  }, []);
+
+  return (
+    <section
+      ref={rootRef}
+      id="gallery"
+      aria-label="Project gallery"
+      className="relative z-10 overflow-hidden bg-ink-2 py-20 lg:flex lg:h-svh lg:flex-col lg:justify-between lg:py-0 lg:pb-8 lg:pt-24"
+    >
+      {/* Mobile heading (desktop heading lives inside the track) */}
+      <div className="px-gutter lg:hidden">
+        <p className="eyebrow mb-4 text-mute">Selected work — {formatIndex(projects.length)}</p>
+        <SplitText as="h2" text="Project gallery" className="display-l" />
+        <p className="mt-4 text-mute">Swipe to explore every project.</p>
+      </div>
+
+      <div
+        ref={scrollerRef}
+        className="no-scrollbar mt-10 overflow-x-auto overscroll-x-contain scroll-px-gutter snap-x snap-mandatory lg:mt-0 lg:overflow-visible lg:snap-none"
+      >
+        <div ref={trackRef} className="relative flex w-max items-center gap-5 px-gutter lg:gap-[4vw] lg:pr-[10vw]">
+          {/* Desktop heading panel */}
+          <div data-g-heading className="hidden w-[40vw] shrink-0 lg:block">
+            <p className="eyebrow mb-6 text-mute">Selected work — {formatIndex(projects.length)}</p>
+            <SplitText as="h2" text="Project gallery" className="display-l" />
+            <p className="mt-6 max-w-xs text-mute">Keep scrolling — every project, in sequence.</p>
+          </div>
+
+          {projects.map((project, index) => (
+            <article
+              key={project.id}
+              data-g-panel
+              className="w-[84vw] shrink-0 snap-center lg:w-[min(54vw,calc((100svh-22rem)*1.6))]"
+            >
+              <TransitionLink href={`/work/${project.slug}`} data-cursor="view" className="block" aria-label={`${project.name} case study`}>
+                <BrowserFrame
+                  shot={project.screens.desktopHero}
+                  domain={project.domain}
+                  sizes="(min-width: 1024px) 54vw, 84vw"
+                />
+              </TransitionLink>
+
+              <div className="mt-5 flex items-start justify-between gap-6">
+                <div className="min-w-0">
+                  <p className="eyebrow text-mute">
+                    <span className="tabular-nums">{formatIndex(index + 1)}</span> — {project.industry}
+                  </p>
+                  <h3 className="mt-2 text-[clamp(1.6rem,2.8vw,3.25rem)] font-medium leading-none tracking-[-0.04em]">
+                    {project.name}
+                  </h3>
+                  <p className="mt-3 line-clamp-2 max-w-lg text-sm leading-relaxed text-mute">{project.summary}</p>
+                </div>
+                <div className="hidden shrink-0 lg:block">
+                  <MagneticButton href={`/work/${project.slug}`}>
+                    View Project <ArrowUpRight size={16} aria-hidden="true" />
+                  </MagneticButton>
+                </div>
+              </div>
+              <div className="mt-4 lg:hidden">
+                <MagneticButton href={`/work/${project.slug}`}>
+                  View Project <ArrowUpRight size={16} aria-hidden="true" />
+                </MagneticButton>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      {/* Progress + counter */}
+      <div className="mt-8 flex items-center gap-6 px-gutter lg:mt-0">
+        <span className="eyebrow tabular-nums text-mute">
+          <span className="inline-block overflow-hidden align-bottom">
+            <span ref={counterRef} className="inline-block text-paper">
+              01
+            </span>
+          </span>{" "}
+          / {formatIndex(projects.length)}
+        </span>
+        <span className="relative block h-px flex-1 bg-line" aria-hidden="true">
+          <span ref={barRef} className="absolute inset-0 origin-left bg-paper" style={{ transform: "scaleX(0)" }} />
+        </span>
+      </div>
+    </section>
+  );
+}
