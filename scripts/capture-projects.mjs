@@ -27,6 +27,32 @@ const MAX_MOBILE_HEIGHT = 6000; // px (CSS) — captured at 2x
 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Sites whose hero is a video: pause it on a sharp, representative frame (seconds) before capturing,
+// instead of catching whatever (often motion-blurred) frame is playing.
+const VIDEO_FRAME = {
+  "krishna-vaibhav": 3,
+};
+
+async function freezeVideo(page, seconds) {
+  if (seconds === undefined) return;
+  await page.evaluate(async (t) => {
+    const videos = [...document.querySelectorAll("video")];
+    await Promise.all(
+      videos.map(
+        (v) =>
+          new Promise((resolve) => {
+            v.pause();
+            if (Math.abs(v.currentTime - t) < 0.01) return resolve();
+            v.addEventListener("seeked", () => resolve(), { once: true });
+            v.currentTime = t;
+            setTimeout(resolve, 4000);
+          }),
+      ),
+    );
+  }, seconds);
+  await delay(600);
+}
+
 // Close obvious, non-essential overlays (cookie banners, sign-in / newsletter pop-ups).
 // Only ever presses Escape or a close/dismiss control; never fills or submits a form.
 async function dismissOverlays(page) {
@@ -94,6 +120,7 @@ async function capture(browser, project, kind) {
     };
 
     await dismissOverlays(page);
+    await freezeVideo(page, VIDEO_FRAME[project.slug]);
     await save(`${kind}-hero`, await page.screenshot({ type: "png" }));
     await save(
       `${kind}-full`,
@@ -113,6 +140,7 @@ async function capture(browser, project, kind) {
         await page.evaluate((top) => window.scrollTo(0, top), y);
         await delay(900);
         await dismissOverlays(page);
+        await freezeVideo(page, VIDEO_FRAME[project.slug]);
         await save(`feature-${i + 1}`, await page.screenshot({ type: "png" }));
       }
     }
