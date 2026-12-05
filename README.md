@@ -19,11 +19,6 @@ tablets get native touch scrolling, lighter video files and simpler reveals.
 
 Yoga Sattva is still in `lib/projects.ts` but marked `hidden: true`; set it to `false` to show it again.
 
-## Nikhil's Garage (personal site)
-
-The earlier personal site (React + Vite + Three.js) now lives in [`garage/`](garage/). It is unchanged and can be
-deployed as its own Vercel project by setting the project's **Root Directory** to `garage`.
-
 ## Run locally
 
 ```bash
