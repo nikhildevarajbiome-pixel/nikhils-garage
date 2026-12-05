@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
+import { Mail, Phone } from "lucide-react";
 import Magnetic from "@/components/animations/Magnetic";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { SocialIconLink } from "@/components/ui/SocialIcons";
@@ -267,14 +268,14 @@ export default function Navigation() {
         aria-label="Site menu"
         inert={!open}
         onKeyDown={trapFocus}
-        className="curtain z-[60] text-paper"
+        className="curtain site-menu z-[60] text-paper"
         style={{
           visibility: "hidden",
           transform: "translateY(-116vh)",
           ["--curtain-bg" as string]: "#171717",
         }}
       >
-        <div className="flex h-full flex-col justify-between px-gutter pb-10 pt-28 lg:pt-32">
+        <div className="flex h-full flex-col justify-between gap-8 overflow-y-auto overscroll-contain px-gutter pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-24 lg:pt-28">
           <ul className="flex flex-col gap-1 lg:gap-2">
             {MENU_ITEMS.map((item, i) => (
               <li key={item.label} className="overflow-hidden">
@@ -282,7 +283,7 @@ export default function Navigation() {
                   <TransitionLink
                     href={item.href}
                     onClick={close}
-                    className="group flex items-baseline gap-5 py-1 text-[clamp(2.75rem,10vw,8rem)] font-medium leading-[1] tracking-[-0.045em] transition-colors hover:text-accent"
+                    className="group flex items-baseline gap-5 py-1 text-[clamp(2.5rem,min(10vw,9.5svh),7rem)] font-medium leading-[1] tracking-[-0.045em] transition-colors hover:text-accent"
                     aria-current={active === item.id && item.id !== "" ? "true" : undefined}
                   >
                     <span className="eyebrow w-8 translate-y-[-0.3em] text-mute tabular-nums">
@@ -295,28 +296,36 @@ export default function Navigation() {
             ))}
           </ul>
 
-          <div data-menu-fade className="flex flex-col gap-6 text-sm text-mute sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex flex-col gap-1">
-              <span className="eyebrow">Get in touch</span>
-              <a href={siteConfig.contact.emailHref} className="line-link text-paper">
-                {siteConfig.contact.email}
+          <div data-menu-fade className="flex flex-col gap-6 border-t border-line pt-6 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-3">
+              <span className="eyebrow text-mute">Get in touch</span>
+              <a href={siteConfig.contact.emailHref} className="group flex items-center gap-3 text-paper">
+                <Mail aria-hidden="true" className="size-4 shrink-0 text-accent" />
+                <span className="line-link break-all text-base">{siteConfig.contact.email}</span>
               </a>
-              <a href={siteConfig.contact.phoneHref} className="line-link text-paper">
-                {siteConfig.contact.phone}
-              </a>
-            </div>
-            <div className="flex items-center gap-6">
-              <div className="flex gap-2">
-                <SocialIconLink network="github" href={siteConfig.contact.github} label="GitHub profile (opens in a new tab)" className="size-11" />
-                <SocialIconLink network="linkedin" href={siteConfig.contact.linkedin} label="LinkedIn profile (opens in a new tab)" className="size-11" />
-              </div>
-              <a href={siteConfig.contact.whatsappHref} target="_blank" rel="noopener noreferrer" className="line-link text-paper">
-                WhatsApp
-              </a>
-              <a href={siteConfig.contact.instagram} target="_blank" rel="noopener noreferrer" className="line-link text-paper">
-                Instagram
+              <a href={siteConfig.contact.phoneHref} className="group flex items-center gap-3 text-paper">
+                <Phone aria-hidden="true" className="size-4 shrink-0 text-accent" />
+                <span className="line-link text-base">{siteConfig.contact.phone}</span>
               </a>
             </div>
+
+            <ul className="flex flex-wrap gap-2 sm:gap-3" aria-label="Social links">
+              <li>
+                <SocialIconLink network="instagram" href={siteConfig.contact.instagram} label="Instagram profile (opens in a new tab)" className="size-11 sm:size-12" />
+              </li>
+              <li>
+                <SocialIconLink network="whatsapp" href={siteConfig.contact.whatsappHref} label="WhatsApp chat (opens in a new tab)" className="size-11 sm:size-12" />
+              </li>
+              <li>
+                <SocialIconLink network="email" href={siteConfig.contact.emailHref} label="Send an email" className="size-11 sm:size-12" />
+              </li>
+              <li>
+                <SocialIconLink network="github" href={siteConfig.contact.github} label="GitHub profile (opens in a new tab)" className="size-11 sm:size-12" />
+              </li>
+              <li>
+                <SocialIconLink network="linkedin" href={siteConfig.contact.linkedin} label="LinkedIn profile (opens in a new tab)" className="size-11 sm:size-12" />
+              </li>
+            </ul>
           </div>
         </div>
       </div>
