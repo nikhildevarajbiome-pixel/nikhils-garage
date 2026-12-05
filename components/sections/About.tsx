@@ -15,7 +15,7 @@ export default function About() {
   const count = getProjects().length;
 
   return (
-    <section id="about" aria-label="About" className="relative bg-ink px-gutter py-[16vh] lg:py-[22vh]">
+    <section id="about" aria-label="About" className="relative bg-ink px-gutter py-[9vh] lg:py-[11vh]">
       <div className="grid gap-12 lg:grid-cols-12">
         <p className="eyebrow text-mute lg:col-span-3">About</p>
 
@@ -44,7 +44,7 @@ export default function About() {
             </p>
           </Reveal>
 
-          <Reveal as="dl" stagger className="mt-16 grid border-t border-line sm:grid-cols-2 lg:mt-24">
+          <Reveal as="dl" stagger className="mt-12 grid border-t border-line sm:grid-cols-2 lg:mt-16">
             {FACTS.map((fact) => (
               <div key={fact.label} className="flex items-baseline justify-between gap-6 border-b border-line py-5">
                 <dt className="eyebrow text-mute">{fact.label}</dt>

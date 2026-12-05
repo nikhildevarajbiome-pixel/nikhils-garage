@@ -96,7 +96,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       </header>
 
       {/* 2 — Overview */}
-      <section aria-label="Overview" className="px-gutter py-[12vh] lg:py-[18vh]">
+      <section aria-label="Overview" className="px-gutter py-[7vh] lg:py-[9vh]">
         <div className="grid gap-10 lg:grid-cols-12">
           <p className="eyebrow opacity-60 lg:col-span-3">Overview</p>
           <Reveal as="p" className="lead lg:col-span-8 lg:col-start-4">
@@ -113,7 +113,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       </section>
 
       {/* 4 — Design approach */}
-      <section aria-label="Design approach" className="px-gutter py-[12vh] lg:py-[20vh]">
+      <section aria-label="Design approach" className="px-gutter py-[7vh] lg:py-[10vh]">
         <div className="grid gap-10 lg:grid-cols-12">
           <p className="eyebrow opacity-60 lg:col-span-3">Design approach</p>
           <div className="lg:col-span-8 lg:col-start-4">
@@ -125,7 +125,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       </section>
 
       {/* 5 — Key features */}
-      <section aria-label="Key features" className="px-gutter pb-[12vh] lg:pb-[20vh]">
+      <section aria-label="Key features" className="px-gutter pb-[7vh] lg:pb-[10vh]">
         <div className="grid gap-10 lg:grid-cols-12">
           <p className="eyebrow opacity-60 lg:col-span-3">Key features</p>
           <Reveal as="ol" stagger className="border-t border-current/20 lg:col-span-9">
@@ -141,7 +141,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
 
       {/* 6 — Technology (only when verified) */}
       {project.technologies.length > 0 ? (
-        <section aria-label="Technology stack" className="px-gutter pb-[12vh] lg:pb-[20vh]">
+        <section aria-label="Technology stack" className="px-gutter pb-[7vh] lg:pb-[10vh]">
           <div className="grid gap-10 lg:grid-cols-12">
             <p className="eyebrow opacity-60 lg:col-span-3">Technology</p>
             <ul className="flex flex-wrap gap-3 lg:col-span-9">
@@ -157,7 +157,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
 
       {/* 7 — Further desktop screenshots */}
       {heroShot ? (
-        <section aria-label="Desktop screenshots" className="px-gutter pb-[10vh] lg:pb-[16vh]">
+        <section aria-label="Desktop screenshots" className="px-gutter pb-[6vh] lg:pb-[8vh]">
           <ScrollReveal parallax={5} className="mx-auto max-w-[1500px]">
             <BrowserFrame shot={heroShot} domain={project.domain} sizes="(min-width: 1536px) 1500px, 92vw" />
           </ScrollReveal>
@@ -174,7 +174,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       ) : null}
 
       {/* 8 — Mobile screenshots */}
-      <section aria-label="Mobile screenshots" className="px-gutter py-[10vh] lg:py-[16vh]">
+      <section aria-label="Mobile screenshots" className="px-gutter py-[6vh] lg:py-[8vh]">
         <div className="mb-12 grid gap-6 lg:mb-20 lg:grid-cols-12">
           <p className="eyebrow opacity-60 lg:col-span-3">Mobile</p>
           <Reveal as="p" className="lead lg:col-span-8 lg:col-start-4">
@@ -192,7 +192,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       </section>
 
       {/* 9 — Full-page preview */}
-      <section aria-label="Full page preview" className="px-gutter pb-[12vh] lg:pb-[20vh]">
+      <section aria-label="Full page preview" className="px-gutter pb-[7vh] lg:pb-[10vh]">
         <div className="mb-10 flex items-baseline justify-between gap-6">
           <p className="eyebrow opacity-60">Full-page preview</p>
           <p className="eyebrow hidden opacity-60 sm:block">Scroll to travel the page</p>
@@ -205,7 +205,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       </section>
 
       {/* 10 — Visit */}
-      <section aria-label="Visit website" className="px-gutter pb-[14vh] lg:pb-[22vh]">
+      <section aria-label="Visit website" className="px-gutter pb-[8vh] lg:pb-[11vh]">
         <div className="flex flex-col items-start justify-between gap-10 border-t border-current/20 pt-12 lg:flex-row lg:items-center">
           <SplitText as="h2" text="See it live." className={`display-l ${headingFont}`} />
           <MagneticButton href={project.url} variant="circle" strength={0.4} style={buttonStyle}>
@@ -219,7 +219,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
         href={`/work/${next.slug}`}
         data-cursor="view"
         aria-label={`Next project: ${next.name}`}
-        className="group block px-gutter py-[14vh] transition-colors lg:py-[20vh]"
+        className="group block px-gutter py-[8vh] transition-colors lg:py-[10vh]"
         style={{ backgroundColor: next.colors.background, color: next.colors.foreground }}
       >
         <p className="eyebrow mb-6 opacity-60">Next project — {formatIndex(getProjects().findIndex((p) => p.slug === next.slug) + 1)}</p>

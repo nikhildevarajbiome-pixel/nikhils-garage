@@ -7,7 +7,7 @@ const INTRO =
 
 export default function Intro() {
   return (
-    <section aria-label="About in brief" className="relative px-gutter py-[18vh] lg:py-[24vh]">
+    <section aria-label="About in brief" className="relative px-gutter py-[10vh] lg:py-[12vh]">
       <div className="grid gap-10 lg:grid-cols-12">
         <p className="eyebrow text-mute lg:col-span-3">Introduction</p>
         <div className="lg:col-span-8 lg:col-start-4">

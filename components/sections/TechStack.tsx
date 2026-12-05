@@ -31,7 +31,7 @@ function Row({ items, reverse, duration }: { items: string[]; reverse?: boolean;
 
 export default function TechStack() {
   return (
-    <section aria-label="Technology" className="relative overflow-hidden bg-ink py-[12vh] lg:py-[18vh]">
+    <section aria-label="Technology" className="relative overflow-hidden bg-ink py-[7vh] lg:py-[9vh]">
       <div className="mb-12 grid gap-6 px-gutter lg:mb-20 lg:grid-cols-12">
         <p className="eyebrow text-mute lg:col-span-3">Technology</p>
         <h2 className="max-w-xl text-lg leading-relaxed text-mute lg:col-span-9">

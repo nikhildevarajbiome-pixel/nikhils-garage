@@ -56,7 +56,7 @@ export default function Hero() {
     <section
       ref={rootRef}
       aria-label="Introduction"
-      className="relative flex min-h-svh flex-col justify-between overflow-hidden px-gutter pb-8 pt-32 lg:pb-10 lg:pt-40"
+      className="relative flex min-h-[88svh] flex-col justify-between overflow-hidden px-gutter pb-8 pt-28 lg:min-h-svh lg:pb-10 lg:pt-36"
     >
       {/* Moving hairlines — editorial column guides */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -89,7 +89,7 @@ export default function Hero() {
         </p>
       </div>
 
-      <div className="relative z-10 mt-16 flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between">
+      <div className="relative z-10 mt-12 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
         <p data-hero-intro data-hero-fade className="reveal-hide flex items-center gap-3 text-sm text-mute">
           <span className="pulse-dot" aria-hidden="true" />
           <span>

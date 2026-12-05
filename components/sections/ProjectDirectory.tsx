@@ -110,8 +110,8 @@ export default function ProjectDirectory({ projects }: { projects: Project[] }) 
   }, []);
 
   return (
-    <section ref={rootRef} aria-label="Project directory" className="relative z-10 bg-ink px-gutter py-[14vh] lg:py-[20vh]">
-      <div className="mb-14 flex flex-col justify-between gap-6 lg:mb-20 lg:flex-row lg:items-end">
+    <section ref={rootRef} aria-label="Project directory" className="relative z-10 bg-ink px-gutter py-[8vh] lg:py-[10vh]">
+      <div className="mb-10 flex flex-col justify-between gap-6 lg:mb-14 lg:flex-row lg:items-end">
         <div>
           <p className="eyebrow mb-5 text-mute">Directory — {formatIndex(projects.length)} projects</p>
           <SplitText as="h2" text="All work" className="display-l" />

@@ -22,26 +22,26 @@ export default function Contact() {
     <section
       id="contact"
       aria-label="Contact"
-      className="relative bg-ink px-gutter pb-[18vh] pt-[16vh] lg:pb-[24vh] lg:pt-[22vh]"
+      className="relative bg-ink px-gutter pb-[10vh] pt-[9vh] lg:pb-[12vh] lg:pt-[11vh]"
     >
       <p className="eyebrow mb-8 text-mute">Contact</p>
 
-      <div className="relative">
+      <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
         <SplitText
           as="h2"
           text="Let's build something great together."
-          className="display-xl block max-w-[14ch]"
+          className="display-xl block min-w-0 max-w-[14ch]"
           italicWords={["great"]}
         />
 
-        <div className="mt-12 lg:absolute lg:right-[4%] lg:top-1/2 lg:mt-0 lg:-translate-y-1/2">
+        <div className="shrink-0">
           <MagneticButton href={contact.whatsappHref} variant="circle" strength={0.4} ariaLabel="Get in touch on WhatsApp">
             Get In Touch
           </MagneticButton>
         </div>
       </div>
 
-      <Reveal as="ul" stagger className="mt-20 border-t border-line lg:mt-32">
+      <Reveal as="ul" stagger className="mt-14 border-t border-line lg:mt-20">
         {ROWS.map((row) => (
           <li key={row.label} className="border-b border-line">
             <a
