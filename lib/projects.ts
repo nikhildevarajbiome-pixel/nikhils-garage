@@ -75,6 +75,11 @@ type ProjectRecord = Omit<Project, "screens" | "domain" | "video"> & {
   videoQuery: string;
   /** Set to true to keep a project in the data but leave it off the site. */
   hidden?: boolean;
+  /**
+   * Bump after re-capturing this project's screenshots. Image URLs carry it (?v=2), so
+   * browsers and Vercel's image cache fetch the new files instead of serving old copies.
+   */
+  screensVersion?: number;
 };
 
 const records: ProjectRecord[] = [
@@ -83,7 +88,8 @@ const records: ProjectRecord[] = [
     videoQuery: "electronics store shopping technology gadgets",
     slug: "seema-enterprises",
     name: "Seema Enterprises",
-    url: "https://seementerprise.com",
+    url: "https://seemaenterpries.com",
+    screensVersion: 2,
     industry: "Electronics & E-commerce",
     type: "Full-stack e-commerce platform",
     summary:
@@ -309,36 +315,37 @@ const records: ProjectRecord[] = [
   },
 ];
 
-function buildScreens(slug: string, name: string, featureShots: number): ProjectScreens {
+function buildScreens(slug: string, name: string, featureShots: number, version: number): ProjectScreens {
   const base = `/screens/${slug}`;
+  const v = `?v=${version}`;
   return {
     desktopHero: {
-      src: `${base}/desktop-hero.webp`,
+      src: `${base}/desktop-hero.webp${v}`,
       alt: `${name} website — desktop screenshot`,
       width: 1440,
       height: 900,
     },
     mobileHero: {
-      src: `${base}/mobile-hero.webp`,
+      src: `${base}/mobile-hero.webp${v}`,
       alt: `${name} website — mobile screenshot`,
       width: 780,
       height: 1688,
     },
     // Full-page images vary in height; width/height only reserve an aspect ratio. Layout uses height:auto.
     desktopFull: {
-      src: `${base}/desktop-full.webp`,
+      src: `${base}/desktop-full.webp${v}`,
       alt: `${name} website — full desktop page`,
       width: 1440,
       height: 3600,
     },
     mobileFull: {
-      src: `${base}/mobile-full.webp`,
+      src: `${base}/mobile-full.webp${v}`,
       alt: `${name} website — full mobile page`,
       width: 780,
       height: 6000,
     },
     features: Array.from({ length: featureShots }, (_, i) => ({
-      src: `${base}/feature-${i + 1}.webp`,
+      src: `${base}/feature-${i + 1}.webp${v}`,
       alt: `${name} website — section ${i + 1}`,
       width: 1440,
       height: 900,
@@ -363,10 +370,10 @@ function hostname(url: string): string {
 export const projects: Project[] = records
   .filter((record) => !record.hidden)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  .map(({ featureShots = 3, videoQuery, hidden, ...record }) => ({
+  .map(({ featureShots = 3, videoQuery, hidden, screensVersion = 1, ...record }) => ({
     ...record,
     domain: hostname(record.url),
-    screens: buildScreens(record.slug, record.name, featureShots),
+    screens: buildScreens(record.slug, record.name, featureShots, screensVersion),
     video: buildVideo(record.slug, videoQuery),
   }))
   .sort((a, b) => a.order - b.order);
