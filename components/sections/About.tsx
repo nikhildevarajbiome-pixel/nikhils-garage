@@ -1,7 +1,7 @@
 import Reveal from "@/components/animations/Reveal";
 import F1Track from "@/components/sections/F1Track";
 import SplitText from "@/components/animations/SplitText";
-import { getProjects } from "@/lib/projects";
+import { getDirectoryProjects } from "@/lib/projects";
 import { siteConfig } from "@/lib/site";
 
 const FACTS = [
@@ -13,7 +13,7 @@ const FACTS = [
 ];
 
 export default function About() {
-  const count = getProjects().length;
+  const count = getDirectoryProjects().length;
 
   return (
     <section id="about" aria-label="About" className="relative bg-ink px-gutter py-[9vh] lg:py-[11vh]">
