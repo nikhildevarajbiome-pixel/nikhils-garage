@@ -32,15 +32,42 @@ export default function FeaturedStack({ projects }: { projects: Project[] }) {
       const panels = gsap.utils.toArray<HTMLElement>("[data-panel]", root);
 
       if (c.mobile) {
+        // Phones / tablets: scroll-linked slide-in (no pinning, so touch scrolling stays native).
         panels.forEach((panel) => {
-          const frames = panel.querySelectorAll("[data-desktop-frame], [data-phone-frame]");
-          gsap.from(frames, {
-            y: 60,
-            opacity: 0,
-            duration: 1,
-            ease: "power3.out",
-            stagger: 0.15,
-            scrollTrigger: { trigger: panel, start: "top 70%", once: true },
+          const desk = panel.querySelector("[data-desktop-frame]");
+          const phone = panel.querySelector("[data-phone-frame]");
+          const maskA = panel.querySelectorAll("[data-mask-a]");
+          const maskB = panel.querySelectorAll("[data-mask-b]");
+          const imgs = panel.querySelectorAll("[data-parallax]");
+          const number = panel.querySelector("[data-number]");
+          const fades = panel.querySelectorAll("[data-fade]");
+
+          // Text and number slide up as the panel arrives.
+          gsap
+            .timeline({ scrollTrigger: { trigger: panel, start: "top 90%", end: "top 30%", scrub: 0.5 } })
+            .fromTo(number, { xPercent: -30, opacity: 0 }, { xPercent: 0, opacity: 1, ease: "none" }, 0)
+            .fromTo(fades, { y: 40, opacity: 0 }, { y: 0, opacity: 1, ease: "none", stagger: 0.08 }, 0.05);
+
+          // Screens slide in from the side and the screenshot is unmasked while scrolling.
+          const shots = panel.querySelector("[data-desktop-frame]")?.parentElement ?? panel;
+          gsap
+            .timeline({ scrollTrigger: { trigger: shots, start: "top 95%", end: "top 40%", scrub: 0.5 } })
+            .fromTo(maskA, { yPercent: 100 }, { yPercent: 0, ease: "none" }, 0)
+            .fromTo(maskB, { yPercent: -100 }, { yPercent: 0, ease: "none" }, 0)
+            .fromTo(imgs, { scale: 1.3 }, { scale: 1.08, ease: "none" }, 0)
+            .fromTo(
+              desk,
+              { xPercent: 18, y: 40, rotate: 3, opacity: 0.4 },
+              { xPercent: 0, y: 0, rotate: 0, opacity: 1, ease: "none" },
+              0,
+            )
+            .fromTo(phone, { xPercent: -60, y: 80, rotate: -6 }, { xPercent: 0, y: 0, rotate: 0, ease: "none" }, 0);
+
+          // Gentle parallax while the panel scrolls past.
+          gsap.to(phone, {
+            yPercent: -14,
+            ease: "none",
+            scrollTrigger: { trigger: panel, start: "center center", end: "bottom top", scrub: true },
           });
         });
         return;
