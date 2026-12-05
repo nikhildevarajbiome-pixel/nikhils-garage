@@ -2,7 +2,7 @@
  * Centralised, typed project data.
  *
  * - Add another project by appending one record to `records` (and dropping
- *   screenshots into public/projects/<slug>/ — `npm run capture` does this).
+ *   screenshots into public/screens/<slug>/ — `npm run capture` does this).
  * - This file uses erasable TypeScript only, so scripts/capture-projects.mjs can
  *   import it directly with Node's built-in type stripping (Node >= 22.18).
  * - Colours are PRESENTATION colours for the portfolio. Where a value is marked
@@ -310,36 +310,36 @@ const records: ProjectRecord[] = [
 ];
 
 function buildScreens(slug: string, name: string, featureShots: number): ProjectScreens {
-  const base = `/projects/${slug}`;
+  const base = `/screens/${slug}`;
   return {
     desktopHero: {
       src: `${base}/desktop-hero.webp`,
-      alt: `${name} website — illustrative preview (desktop)`,
+      alt: `${name} website — desktop screenshot`,
       width: 1440,
       height: 900,
     },
     mobileHero: {
       src: `${base}/mobile-hero.webp`,
-      alt: `${name} website — illustrative preview (mobile)`,
+      alt: `${name} website — mobile screenshot`,
       width: 780,
       height: 1688,
     },
     // Full-page images vary in height; width/height only reserve an aspect ratio. Layout uses height:auto.
     desktopFull: {
       src: `${base}/desktop-full.webp`,
-      alt: `${name} website — illustrative preview (full desktop page)`,
+      alt: `${name} website — full desktop page`,
       width: 1440,
       height: 3600,
     },
     mobileFull: {
       src: `${base}/mobile-full.webp`,
-      alt: `${name} website — illustrative preview (full mobile page)`,
+      alt: `${name} website — full mobile page`,
       width: 780,
       height: 6000,
     },
     features: Array.from({ length: featureShots }, (_, i) => ({
       src: `${base}/feature-${i + 1}.webp`,
-      alt: `${name} website — illustrative preview, section ${i + 1}`,
+      alt: `${name} website — section ${i + 1}`,
       width: 1440,
       height: 900,
     })),
