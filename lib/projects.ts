@@ -157,6 +157,7 @@ const records: ProjectRecord[] = [
     slug: "krishna-vaibhav",
     name: "Shri Krishna Vaibhav",
     url: "https://krishnavaibhav.food",
+    screensVersion: 2,
     industry: "Restaurant & Hospitality",
     type: "Restaurant and party hall website",
     summary:
