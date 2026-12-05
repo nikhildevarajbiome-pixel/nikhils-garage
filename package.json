@@ -1,23 +1,42 @@
 {
-  "name": "nikhils-garage",
+  "name": "nikhil-devaraj-portfolio",
+  "version": "0.1.0",
   "private": true,
-  "version": "1.0.0",
   "type": "module",
+  "description": "Cinematic personal portfolio — Next.js 16, GSAP ScrollTrigger, Lenis",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "placeholders": "node scripts/generate-placeholders.mjs",
+    "capture": "node scripts/capture-projects.mjs",
+    "videos:placeholders": "node scripts/generate-placeholder-videos.mjs",
+    "videos:fetch": "node scripts/fetch-videos.mjs",
+    "check": "node scripts/browser-check.mjs"
   },
   "dependencies": {
-    "@react-three/drei": "^9.122.0",
-    "@react-three/fiber": "^8.15.19",
-    "gsap": "^3.12.5",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "three": "^0.160.1"
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.0",
+    "lucide-react": "^0.468.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.1",
-    "vite": "^5.4.2"
+    "@tailwindcss/postcss": "^4.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.0.0",
+    "playwright": "^1.50.0",
+    "sharp": "^0.34.0",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.6.0"
   }
 }
