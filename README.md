@@ -39,20 +39,18 @@ Node 22.18+ is required for the helper scripts (they import `lib/projects.ts` di
 
 ## Screenshots
 
-`public/projects/<slug>/` currently holds **generated illustrative project visuals** (one per project, cropped into hero/feature/full-page views; phone numbers removed) — not real captures of the live sites — the build
-environment could not reach the client sites. `npm run capture` replaces them with real 1440×900 desktop and
-390×844 (2×) mobile screenshots, full-page captures and three feature shots per site, converted to WebP.
-Selected sites only: `npm run capture -- sdm-car-care brindavana`. It never logs in or touches admin pages.
-
-After capturing real screenshots, set `previewsAreIllustrative: false` in `lib/site.ts` to remove the
-small "Illustrative preview" label from the device frames.
+`public/screens/<slug>/` holds **real screenshots** of each live client site: 1440×900 desktop and 390×844 (2×)
+mobile views, full-page captures and three section shots per site, converted to WebP. Re-capture any time with
+`npm run capture` (or `npm run capture -- sdm-car-care brindavana` for selected sites). If Playwright's own browser
+is not installed, point it at an existing Chromium with `CHROMIUM_PATH=/path/to/chrome npm run capture`.
+It never logs in or touches admin pages.
 
 ## Video backdrops
 
 Each project has a cinematic backdrop clip behind its sticky showcase panel (the three featured projects) and
 behind its case-study intro (every project). Files live in `public/videos/<slug>/` (`hero.mp4`, `hero-mobile.mp4`, `poster.webp`).
 
-The current clips are slow, blurred pans over each project's own preview image (generated with ffmpeg), sitting
+The current clips are slow, blurred pans over each site's real desktop screenshot (generated with ffmpeg), sitting
 under the project colour tint. They contain no placeholder text. To use real footage instead:
 
 ```bash

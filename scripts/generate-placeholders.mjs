@@ -55,7 +55,7 @@ const slots = (project) => [
 let written = 0;
 let skipped = 0;
 for (const project of projects) {
-  const dir = path.join(root, "public", "projects", project.slug);
+  const dir = path.join(root, "public", "screens", project.slug);
   await mkdir(dir, { recursive: true });
   for (const slot of slots(project)) {
     const out = path.join(dir, `${slot.file}.webp`);

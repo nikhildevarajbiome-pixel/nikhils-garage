@@ -1,6 +1,6 @@
 /**
  * Captures REAL screenshots of the seven client websites (public home pages only) and
- * converts them to optimised WebP in public/projects/<slug>/.
+ * converts them to optimised WebP in public/screens/<slug>/.
  *
  *   npm run capture                 # all projects
  *   npm run capture -- krishna-vaibhav sdm-car-care   # selected slugs
@@ -67,7 +67,7 @@ async function capture(browser, project, kind) {
   });
   const page = await context.newPage();
   page.__url = project.url;
-  const outDir = path.join(root, "public", "projects", project.slug);
+  const outDir = path.join(root, "public", "screens", project.slug);
   await mkdir(outDir, { recursive: true });
   const outWidth = viewport.width * (isMobile ? 2 : 1);
   const results = {};
@@ -111,7 +111,10 @@ async function capture(browser, project, kind) {
   return results;
 }
 
-const browser = await chromium.launch();
+// CHROMIUM_PATH lets the script use an already-installed Chromium instead of `playwright install`.
+const browser = await chromium.launch(
+  process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {},
+);
 const report = [];
 
 for (const project of targets) {

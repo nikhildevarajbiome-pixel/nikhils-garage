@@ -46,11 +46,11 @@ export const siteConfig = {
     linkedinHandle: "nikhil-dm-6206b335a",
   },
   /**
-   * The project images in public/projects/ are illustrative previews, not real captures.
-   * After running `npm run capture` (real screenshots of the live sites), set this to false
-   * to remove the small "Illustrative preview" label from the device frames.
+   * Set to true only if public/screens/ holds illustrative images instead of real
+   * screenshots; it shows a small "Illustrative preview" label on the device frames.
+   * The current images are real screenshots captured with `npm run capture`.
    */
-  previewsAreIllustrative: true,
+  previewsAreIllustrative: false,
   nav: [
     { label: "Work", href: "/#work", id: "work" },
     { label: "About", href: "/#about", id: "about" },
