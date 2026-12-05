@@ -27,20 +27,29 @@ const MAX_MOBILE_HEIGHT = 6000; // px (CSS) — captured at 2x
 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Close obvious, non-essential overlays (cookie banners, sign-in / newsletter pop-ups).
+// Only ever presses Escape or a close/dismiss control; never fills or submits a form.
+async function dismissOverlays(page) {
+  const dismiss = /^(accept|accept all|agree|i agree|got it|ok|okay|close|dismiss|no thanks|×|✕)$/i;
+  await page.keyboard.press("Escape").catch(() => {});
+  for (const button of await page.locator("button, [role=button]").all()) {
+    if (!(await button.isVisible().catch(() => false))) continue;
+    const text = ((await button.innerText().catch(() => "")) || "").trim();
+    const label = ((await button.getAttribute("aria-label").catch(() => "")) || "").trim();
+    if (dismiss.test(text) || /^(close|dismiss)\b/i.test(label)) {
+      await button.click({ timeout: 1000 }).catch(() => {});
+    }
+  }
+  await delay(400);
+}
+
 async function prepare(page) {
   await page.goto(page.__url, { waitUntil: "networkidle", timeout: 45_000 }).catch(async () => {
     await page.goto(page.__url, { waitUntil: "load", timeout: 45_000 });
   });
   await page.evaluate(() => document.fonts?.ready);
 
-  // Dismiss obvious, non-essential overlays (cookie / consent banners). Never touches forms.
-  const dismiss = /^(accept|accept all|agree|i agree|got it|ok|okay|close|dismiss|no thanks)$/i;
-  for (const button of await page.locator("button, [role=button]").all()) {
-    const text = ((await button.innerText().catch(() => "")) || "").trim();
-    if (dismiss.test(text) && (await button.isVisible().catch(() => false))) {
-      await button.click({ timeout: 1000 }).catch(() => {});
-    }
-  }
+  await dismissOverlays(page);
 
   // Scroll through once so lazy images and scroll-triggered reveals have rendered.
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -84,6 +93,7 @@ async function capture(browser, project, kind) {
       results[name] = `${meta.width}x${meta.height} (${Math.round(webp.length / 1024)} KB)`;
     };
 
+    await dismissOverlays(page);
     await save(`${kind}-hero`, await page.screenshot({ type: "png" }));
     await save(
       `${kind}-full`,
@@ -102,6 +112,7 @@ async function capture(browser, project, kind) {
         const y = Math.round((span * (i + 1)) / (count + 1));
         await page.evaluate((top) => window.scrollTo(0, top), y);
         await delay(900);
+        await dismissOverlays(page);
         await save(`feature-${i + 1}`, await page.screenshot({ type: "png" }));
       }
     }

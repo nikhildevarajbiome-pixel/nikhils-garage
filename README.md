@@ -10,7 +10,7 @@ tablets get native touch scrolling, lighter video files and simpler reveals.
 
 | Project | Live site |
 | --- | --- |
-| Seema Enterprises | seementerprise.com |
+| Seema Enterprises | seemaenterpries.com |
 | Beauty Trendz | beautytrendz.in |
 | Shri Krishna Vaibhav | krishnavaibhav.food |
 | SDM Car Care | sdmcarcare.site |
@@ -95,5 +95,5 @@ a missing file leaves the original design untouched. The project colour sits ove
 - `technologies` is empty for every project (nothing was verified), so the Technology block is hidden on case studies.
 - `unverifiedFeatures` lists brief items the live-site check did not find (Krishna Vaibhav: hero video, catering; SDM Car Care: before-and-after). They are not displayed.
 - Project colours are presentation colours; three were read from the sites' `theme-color` meta (Krishna Vaibhav, SDM Car Care, KN Construction).
-- Domains are used exactly as supplied (`seementerprise.com`, `beautytrendz.in`).
+- Seema Enterprises uses `seemaenterpries.com` (the address confirmed by the owner).
 - No testimonials, statistics, dates or experience claims are used anywhere.

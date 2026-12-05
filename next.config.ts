@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
+    // Allow the ?v= cache-busting query on screenshot URLs (see screensVersion in lib/projects.ts).
+    localPatterns: [{ pathname: "/**" }],
   },
 };
 
