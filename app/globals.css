@@ -203,6 +203,20 @@ html.motion .scrub-word {
   border-radius: 0;
 }
 
+/* While the menu is open the page behind it is hidden and the document takes the menu colour,
+   so iOS Safari's translucent toolbar and status bar areas show the menu, not the page. */
+html.menu-open {
+  background-color: #171717;
+  overflow: hidden;
+}
+html.menu-open body {
+  background-color: #171717;
+}
+html.menu-open main,
+html.menu-open footer {
+  visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .loader {
     display: none !important;

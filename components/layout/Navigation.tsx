@@ -106,13 +106,17 @@ export default function Navigation() {
       getLenis()?.stop();
       gsap.killTweensOf([menu, ...items, ...fades]);
       gsap.set(menu, { visibility: "visible" });
+      // Once the menu covers the screen, hide the page behind it so mobile browsers that draw page
+      // content under their toolbars / status bar show the menu colour there instead.
+      const coverPage = () => document.documentElement.classList.add("menu-open");
       if (reduce) {
+        coverPage();
         gsap.set(menu, { y: 0 });
         gsap.set([...items, ...fades], { clearProps: "all" });
       } else {
         gsap
           .timeline()
-          .fromTo(menu, { y: "-116vh" }, { y: 0, duration: 0.85, ease: "power4.inOut" })
+          .fromTo(menu, { y: "-116vh" }, { y: 0, duration: 0.85, ease: "power4.inOut", onComplete: coverPage })
           .fromTo(
             items,
             { yPercent: 115 },
@@ -131,6 +135,7 @@ export default function Navigation() {
     }
 
     if (!hasOpened.current) return;
+    document.documentElement.classList.remove("menu-open");
     getLenis()?.start();
     gsap.killTweensOf([menu, ...items, ...fades]);
     gsap.to(menu, {
@@ -144,9 +149,12 @@ export default function Navigation() {
     burgerRef.current?.focus({ preventScroll: true });
   }, [open]);
 
-  // Always release the scroll lock if the component unmounts while open.
+  // Always release the scroll lock (and show the page again) if the component unmounts while open.
   useEffect(() => {
-    return () => getLenis()?.start();
+    return () => {
+      document.documentElement.classList.remove("menu-open");
+      getLenis()?.start();
+    };
   }, []);
 
   // Escape to close.
