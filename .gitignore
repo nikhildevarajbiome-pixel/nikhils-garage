@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+build
+dist
+next-env.d.ts
+*.tsbuildinfo
+.env
+.env*.local
+.vercel
+.DS_Store
+scripts/capture-report.json
+scripts/browser-check-report.json

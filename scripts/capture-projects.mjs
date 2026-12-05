@@ -1,0 +1,135 @@
+/**
+ * Captures REAL screenshots of the seven client websites (public home pages only) and
+ * converts them to optimised WebP in public/projects/<slug>/.
+ *
+ *   npm run capture                 # all projects
+ *   npm run capture -- krishna-vaibhav sdm-car-care   # selected slugs
+ *
+ * Requirements: `npx playwright install chromium` once. Node >= 22.18.
+ * It never logs in, never visits admin routes, and never modifies a site.
+ * A site that cannot be reached is reported and its existing (placeholder) files are left untouched.
+ */
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import sharp from "sharp";
+import { projects } from "../lib/projects.ts";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const only = process.argv.slice(2).filter((a) => !a.startsWith("-"));
+const targets = only.length ? projects.filter((p) => only.includes(p.slug)) : projects;
+
+const DESKTOP = { width: 1440, height: 900 };
+const MOBILE = { width: 390, height: 844 };
+const MAX_DESKTOP_HEIGHT = 7200; // px (CSS)
+const MAX_MOBILE_HEIGHT = 6000; // px (CSS) — captured at 2x
+
+const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function prepare(page) {
+  await page.goto(page.__url, { waitUntil: "networkidle", timeout: 45_000 }).catch(async () => {
+    await page.goto(page.__url, { waitUntil: "load", timeout: 45_000 });
+  });
+  await page.evaluate(() => document.fonts?.ready);
+
+  // Dismiss obvious, non-essential overlays (cookie / consent banners). Never touches forms.
+  const dismiss = /^(accept|accept all|agree|i agree|got it|ok|okay|close|dismiss|no thanks)$/i;
+  for (const button of await page.locator("button, [role=button]").all()) {
+    const text = ((await button.innerText().catch(() => "")) || "").trim();
+    if (dismiss.test(text) && (await button.isVisible().catch(() => false))) {
+      await button.click({ timeout: 1000 }).catch(() => {});
+    }
+  }
+
+  // Scroll through once so lazy images and scroll-triggered reveals have rendered.
+  const total = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < total; y += 500) {
+    await page.evaluate((top) => window.scrollTo(0, top), y);
+    await delay(120);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await delay(900);
+}
+
+const toWebp = (buffer, width) =>
+  sharp(buffer).resize({ width, withoutEnlargement: true }).webp({ quality: 82, effort: 5 }).toBuffer();
+
+async function capture(browser, project, kind) {
+  const isMobile = kind === "mobile";
+  const viewport = isMobile ? MOBILE : DESKTOP;
+  const context = await browser.newContext({
+    viewport,
+    deviceScaleFactor: isMobile ? 2 : 1,
+    isMobile,
+    hasTouch: isMobile,
+    reducedMotion: "no-preference",
+  });
+  const page = await context.newPage();
+  page.__url = project.url;
+  const outDir = path.join(root, "public", "projects", project.slug);
+  await mkdir(outDir, { recursive: true });
+  const outWidth = viewport.width * (isMobile ? 2 : 1);
+  const results = {};
+
+  try {
+    await prepare(page);
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    const cap = isMobile ? MAX_MOBILE_HEIGHT : MAX_DESKTOP_HEIGHT;
+
+    const save = async (name, buffer) => {
+      const webp = await toWebp(buffer, outWidth);
+      await writeFile(path.join(outDir, `${name}.webp`), webp);
+      const meta = await sharp(webp).metadata();
+      results[name] = `${meta.width}x${meta.height} (${Math.round(webp.length / 1024)} KB)`;
+    };
+
+    await save(`${kind}-hero`, await page.screenshot({ type: "png" }));
+    await save(
+      `${kind}-full`,
+      await page.screenshot({
+        type: "png",
+        fullPage: true,
+        clip: { x: 0, y: 0, width: viewport.width, height: Math.min(height, cap) },
+      }),
+    );
+
+    // Feature shots: three viewport-sized captures down the page (desktop only).
+    if (!isMobile) {
+      const span = Math.max(0, height - viewport.height);
+      const count = project.screens.features.length;
+      for (let i = 0; i < count; i++) {
+        const y = Math.round((span * (i + 1)) / (count + 1));
+        await page.evaluate((top) => window.scrollTo(0, top), y);
+        await delay(900);
+        await save(`feature-${i + 1}`, await page.screenshot({ type: "png" }));
+      }
+    }
+  } finally {
+    await context.close();
+  }
+  return results;
+}
+
+const browser = await chromium.launch();
+const report = [];
+
+for (const project of targets) {
+  const entry = { slug: project.slug, url: project.url, ok: false, files: {}, error: null };
+  try {
+    Object.assign(entry.files, await capture(browser, project, "desktop"));
+    Object.assign(entry.files, await capture(browser, project, "mobile"));
+    entry.ok = true;
+    console.log(`✔ ${project.slug}`);
+  } catch (error) {
+    entry.error = String(error?.message ?? error);
+    console.warn(`✖ ${project.slug} — ${entry.error.split("\n")[0]} (existing files kept)`);
+  }
+  report.push(entry);
+}
+
+await browser.close();
+await writeFile(path.join(root, "scripts", "capture-report.json"), JSON.stringify(report, null, 2));
+const failed = report.filter((r) => !r.ok);
+console.log(`\nCaptured ${report.length - failed.length}/${report.length}. Report: scripts/capture-report.json`);
+if (failed.length) process.exitCode = 1;
