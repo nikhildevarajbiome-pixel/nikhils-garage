@@ -43,7 +43,13 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
         gsap.fromTo(counter, { yPercent: 45, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: "power3.out" });
       };
 
-      if (c.desktop) {
+      if (c.desktop || c.mobile) {
+        // Vertical scrolling moves the strip sideways on every screen size.
+        // On touch screens native swiping is switched off while this runs, so the two never fight.
+        if (c.mobile) {
+          scroller.style.overflowX = "hidden";
+          scroller.scrollLeft = 0;
+        }
         const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
 
         const tween = gsap.to(track, {
@@ -51,10 +57,11 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
           ease: "none",
           scrollTrigger: {
             trigger: root,
-            start: "top top",
-            end: () => "+=" + Math.round(distance() * 0.85),
+            start: c.mobile ? "center center" : "top top",
+            end: () => "+=" + Math.round(distance() * (c.mobile ? 1 : 0.85)),
             pin: true,
-            scrub: 0.5,
+            anticipatePin: 1,
+            scrub: c.mobile ? 0.3 : 0.5,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
               gsap.set(bar, { scaleX: self.progress });
@@ -94,7 +101,9 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
             },
           );
         });
-        return;
+        return () => {
+          scroller.style.overflowX = "";
+        };
       }
 
       // Touch layout: update progress + counter from native horizontal scrolling.
@@ -130,7 +139,7 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
       <div className="px-gutter lg:hidden">
         <p className="eyebrow mb-4 text-mute">Selected work — {formatIndex(projects.length)}</p>
         <SplitText as="h2" text="Project gallery" className="display-l" />
-        <p className="mt-4 text-mute">Swipe to explore every project.</p>
+        <p className="mt-4 text-mute">Scroll down to explore every project.</p>
       </div>
 
       <div
