@@ -1,4 +1,5 @@
 import Reveal from "@/components/animations/Reveal";
+import F1Track from "@/components/sections/F1Track";
 import SplitText from "@/components/animations/SplitText";
 import { getProjects } from "@/lib/projects";
 import { siteConfig } from "@/lib/site";
@@ -44,19 +45,24 @@ export default function About() {
             </p>
           </Reveal>
 
-          <Reveal as="dl" stagger className="mt-12 grid border-t border-line sm:grid-cols-2 lg:mt-16">
+          <Reveal as="dl" stagger className="mt-12 grid border-t border-line sm:grid-cols-2 sm:gap-x-12 lg:mt-16">
             {FACTS.map((fact) => (
               <div key={fact.label} className="flex items-baseline justify-between gap-6 border-b border-line py-5">
                 <dt className="eyebrow text-mute">{fact.label}</dt>
                 <dd className="text-right text-lg font-medium tracking-[-0.02em]">{fact.value}</dd>
               </div>
             ))}
-            <div className="flex items-baseline justify-between gap-6 border-b border-line py-5 sm:col-span-2">
+            <div className="flex items-baseline justify-between gap-6 border-b border-line py-5">
               <dt className="eyebrow text-mute">Selected work</dt>
               <dd className="text-right text-lg font-medium tracking-[-0.02em]">{count} featured client projects</dd>
             </div>
           </Reveal>
         </div>
+      </div>
+
+      {/* Full-bleed track: the car drives across as this part of the page scrolls by */}
+      <div className="-mx-gutter mt-16 lg:mt-24">
+        <F1Track />
       </div>
     </section>
   );
