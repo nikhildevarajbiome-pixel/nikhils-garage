@@ -127,7 +127,7 @@ const records: ProjectRecord[] = [
     slug: "beauty-trendz",
     name: "Beauty Trendz",
     url: "https://beautytrendz.in",
-    screensVersion: 2,
+    screensVersion: 3,
     industry: "Beauty & Wellness",
     type: "Premium salon website",
     summary:

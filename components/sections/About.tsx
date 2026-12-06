@@ -18,9 +18,10 @@ export default function About() {
   return (
     <section id="about" aria-label="About" className="relative bg-ink px-gutter py-[9vh] lg:py-[11vh]">
       <div className="grid gap-12 lg:grid-cols-12">
-        <p className="eyebrow text-mute lg:col-span-3">About</p>
+        <p className="eyebrow text-mute lg:col-span-2">About</p>
 
-        <div className="lg:col-span-8 lg:col-start-4">
+        {/* desktop: columns 3–10 of 12, so the block sits exactly in the middle of the page */}
+        <div className="lg:col-span-8 lg:col-start-3">
           <SplitText
             as="h2"
             text="I'm Nikhil Devaraj, an independent full-stack web developer based in Bengaluru, India."

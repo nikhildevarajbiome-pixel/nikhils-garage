@@ -76,9 +76,10 @@ export default function Services() {
 
   return (
     <section ref={rootRef} id="services" aria-label="Services" className="relative bg-ink px-gutter py-[8vh] lg:py-[10vh]">
-      <div className="mb-10 grid gap-6 lg:mb-16 lg:grid-cols-12">
-        <p className="eyebrow text-mute lg:col-span-3">Services</p>
-        <SplitText as="h2" text="What I can build for your business." className="display-l lg:col-span-9" />
+      <div className="mb-10 grid gap-6 lg:mb-16 lg:grid-cols-12 lg:gap-x-12">
+        <p className="eyebrow text-mute lg:col-span-2">Services</p>
+        {/* desktop: columns 3–10 of 12, centred on the page like the About block */}
+        <SplitText as="h2" text="What I can build for your business." className="display-l lg:col-span-8 lg:col-start-3" />
       </div>
 
       <ol className="relative">

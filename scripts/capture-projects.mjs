@@ -35,7 +35,7 @@ const VIDEO_FRAME = {
 
 // Sites whose top-of-page hero is not representative: take the hero shots at this section instead.
 const HERO_SECTION = {
-  "beauty-trendz": "#transformations",
+  "beauty-trendz": "#stylists",
 };
 
 async function scrollToSection(page, selector) {
