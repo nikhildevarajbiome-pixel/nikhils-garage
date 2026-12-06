@@ -57,6 +57,7 @@ function paintContours(
  *  - Colour on scroll: the portrait starts black and white; scrolling wipes colour in through
  *    horizontal slices from alternating sides (staggered), and back out when scrolling up.
  *    With reduced motion it is a plain scroll-linked cross-fade.
+ *  - Name: a lime-green fill sweeps across it left to right every few seconds, then back to white.
  *  - Swipe to colour: moving the mouse or a finger across the helmet colours the strips under it.
  *  - Hint: after the intro the colour swipes partway in by itself and back out, every few seconds,
  *    until the first scroll.
@@ -123,6 +124,7 @@ function drawGlobe(paths: SVGPathElement[], spin: number) {
 export default function Hero() {
   const rootRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const greenTrackRef = useRef<HTMLDivElement>(null);
   const portraitRef = useRef<HTMLDivElement>(null);
   const meridiansRef = useRef<SVGGElement>(null);
   const contoursRef = useRef<HTMLDivElement>(null);
@@ -136,6 +138,7 @@ export default function Hero() {
   useEffect(() => {
     const root = rootRef.current;
     const track = trackRef.current;
+    const greenTrack = greenTrackRef.current;
     const portrait = portraitRef.current;
     const group = meridiansRef.current;
     const contours = contoursRef.current;
@@ -168,9 +171,9 @@ export default function Hero() {
       root.style.setProperty("--hero-w", `${root.clientWidth}px`);
       root.style.setProperty("--hero-h-px", `${root.clientHeight}px`);
       if (!segments) return;
-      paintContours(baseCanvas, segments, "rgba(255,255,255,0.075)", 1.1);
-      if (finePointer)
-        paintContours(glowCanvas, segments, "rgba(255,255,255,0.42)", 1.1);
+      paintContours(baseCanvas, segments, "rgba(255,255,255,0.11)", 1.1);
+      // lime-green copy, seen only through the moving highlight
+      paintContours(glowCanvas, segments, "rgba(210,255,0,0.8)", 1.4);
     };
     const generate = () => {
       segments = buildContourSegments();
@@ -382,6 +385,8 @@ export default function Hero() {
 
       const observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
+        // pause the green sweep (a CSS animation) while the hero is off screen
+        root.classList.toggle("hero-offscreen", !visible);
       });
       observer.observe(root);
 
@@ -424,7 +429,10 @@ export default function Hero() {
           if (x <= -half) x += half;
           if (x > 0) x -= half;
         }
-        track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+        const shift = `translate3d(${x.toFixed(2)}px,0,0)`;
+        track.style.transform = shift;
+        // the green copy moves in lockstep so the sweep lines up letter for letter
+        if (greenTrack) greenTrack.style.transform = shift;
 
         px += (mx - px) * 0.06;
         py += (my - py) * 0.06;
@@ -437,19 +445,28 @@ export default function Hero() {
         // the globe is small: 30 redraws a second look identical and halve its cost
         if ((globeFrame = (globeFrame + 1) % 2) === 0) drawGlobe(paths, spin);
 
-        // Contours: slow drift plus a little cursor parallax; the bright layer follows the cursor.
+        // Contours: slow drift plus a little cursor parallax.
         drift += dt * 0.00012;
         const cx = Math.sin(drift) * 22 - px * 30;
         const cy = Math.cos(drift * 0.8) * 14 - py * 20 - leave * 40;
         contours.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0) scale(1.08)`;
-        if (fine) {
-          // cursor position inside the (shifted, scaled) contour layer
-          const lx = (gx - heroW / 2 - cx) / 1.08 + heroW / 2;
-          const ly = (gy - (heroTop - y) - heroH / 2 - cy) / 1.08 + heroH / 2;
-          const r = glowR;
-          glow.style.transform = `translate3d(${(lx - r).toFixed(1)}px,${(ly - r).toFixed(1)}px,0)`;
-          glowCanvas.style.transform = `translate3d(${(r - lx).toFixed(1)}px,${(r - ly).toFixed(1)}px,0)`;
+        // Green highlight: follows the cursor once it moves; until then (and always on touch
+        // screens) it drifts slowly around behind the helmet.
+        let hx: number;
+        let hy: number;
+        if (fine && gx > -9999) {
+          hx = gx;
+          hy = gy - (heroTop - y);
+        } else {
+          hx = heroW * (0.5 + 0.3 * Math.sin(_time * 0.37));
+          hy = heroH * (0.42 + 0.18 * Math.sin(_time * 0.53 + 1.2));
         }
+        // highlight position inside the (shifted, scaled) contour layer
+        const lx = (hx - heroW / 2 - cx) / 1.08 + heroW / 2;
+        const ly = (hy - heroH / 2 - cy) / 1.08 + heroH / 2;
+        const r = glowR;
+        glow.style.transform = `translate3d(${(lx - r).toFixed(1)}px,${(ly - r).toFixed(1)}px,0)`;
+        glowCanvas.style.transform = `translate3d(${(r - lx).toFixed(1)}px,${(r - ly).toFixed(1)}px,0)`;
       };
       gsap.ticker.add(tick);
 
@@ -468,6 +485,7 @@ export default function Hero() {
         sizeObserver.disconnect();
         window.removeEventListener("pointermove", onPointer);
         track.style.transform = "";
+        if (greenTrack) greenTrack.style.transform = "";
         portrait.style.translate = "";
         tilt.style.transform = "";
         contours.style.transform = "";
@@ -560,6 +578,13 @@ export default function Hero() {
       {/* Giant name marquee, passing behind the helmet */}
       <div className="hero-marquee" aria-hidden="true">
         <div ref={trackRef} className="hero-marquee-track">
+          <span>{name}</span>
+          <span>{name}</span>
+        </div>
+      </div>
+      {/* Lime-green copy of the name on top, revealed by a sweep every few seconds */}
+      <div className="hero-marquee hero-marquee-green" aria-hidden="true">
+        <div ref={greenTrackRef} className="hero-marquee-track">
           <span>{name}</span>
           <span>{name}</span>
         </div>
