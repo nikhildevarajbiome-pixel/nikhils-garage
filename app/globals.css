@@ -145,6 +145,12 @@ html.motion .reveal-hide {
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
 }
+/* Serif italic letters (the "g" in "great") swing past their box on the left, right and below:
+   give the mask room on every side and pull the spacing back so the line doesn't move. */
+.split-mask-italic {
+  padding: 0 0.12em 0.24em;
+  margin: 0 -0.12em -0.24em;
+}
 .split-inner {
   display: inline-block;
   will-change: transform;
