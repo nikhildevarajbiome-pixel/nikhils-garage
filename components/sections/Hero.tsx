@@ -20,8 +20,8 @@ import { buildContours, CONTOUR_H, CONTOUR_W } from "@/lib/contours";
  *  - Colour on scroll: the portrait starts black and white; scrolling wipes colour in through
  *    horizontal slices from alternating sides (staggered), and back out when scrolling up.
  *    With reduced motion it is a plain scroll-linked cross-fade.
- *  - Hint: after the intro the colour peeks in by itself and slides back, and a swipe/scroll cue
- *    shows until the first scroll.
+ *  - Hint: after the intro the colour swipes partway in by itself and back out, every few seconds,
+ *    until the first scroll.
  *  - Background: topographic contour lines that drift slowly; on fine pointers they follow the
  *    cursor a little and brighten around it.
  */
@@ -72,7 +72,6 @@ export default function Hero() {
   const portraitRef = useRef<HTMLDivElement>(null);
   const meridiansRef = useRef<SVGGElement>(null);
   const contoursRef = useRef<HTMLDivElement>(null);
-  const hintRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -80,8 +79,7 @@ export default function Hero() {
     const portrait = portraitRef.current;
     const group = meridiansRef.current;
     const contours = contoursRef.current;
-    const hint = hintRef.current;
-    if (!root || !track || !portrait || !group || !contours || !hint) return;
+    if (!root || !track || !portrait || !group || !contours) return;
 
     // Contour lines: generated on the client (keeps them out of the HTML), drawn twice — a faint
     // layer and a bright layer that only shows around the cursor.
@@ -100,24 +98,19 @@ export default function Hero() {
       const slices = gsap.utils.toArray<HTMLElement>("[data-colour-slice]", root);
       const colourTrigger = { trigger: root, start: "top top", end: "+=65%", scrub: c.reduce ? true : 0.6 };
 
-      // The cue goes away for good on the first scroll.
-      let hintTween: gsap.core.Tween | null = null;
+      // The automatic swipe stops for good on the first scroll; scrolling takes over from there.
       let peek: gsap.core.Timeline | null = null;
       const dismiss = () => {
         if (window.scrollY < 8) return;
         window.removeEventListener("scroll", dismiss);
         peek?.kill();
-        hintTween?.kill();
-        gsap.to(hint, { autoAlpha: 0, y: 12, duration: 0.4, ease: "power2.out" });
       };
-      gsap.set(hint, { autoAlpha: 0, y: 12 });
       if (window.scrollY < 8) window.addEventListener("scroll", dismiss, { passive: true });
 
       if (c.reduce) {
         gsap.set([portrait, intro], { autoAlpha: 1, y: 0, yPercent: 0 });
         gsap.set(slices, { clipPath: "inset(0% 0% 0% 0%)", opacity: 0 });
         gsap.to(slices, { opacity: 1, ease: "none", scrollTrigger: colourTrigger });
-        if (window.scrollY < 8) gsap.set(hint, { autoAlpha: 1, y: 0 });
         return () => window.removeEventListener("scroll", dismiss);
       }
 
@@ -140,15 +133,14 @@ export default function Hero() {
         .timeline({ paused: true, defaults: { ease: "expo.out" } })
         .to(portrait, { autoAlpha: 1, yPercent: 0, duration: 1.6 }, 0)
         .to(intro, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.25);
-      // Peek: once the portrait is in, colour swipes partway in by itself and back out, so
-      // visitors see there is something to scroll for. Any scroll cancels it and takes over.
+      // Peek: once the portrait is in, colour swipes partway in by itself and back out (repeating
+      // every few seconds), so visitors see there is something to scroll for.
       const startPeek = () => {
         if (window.scrollY >= 8) return;
         peek = gsap
-          .timeline()
+          .timeline({ repeat: -1, repeatDelay: 2.6 })
           .to(wipe, { progress: 0.5, duration: 1.3, ease: "power2.inOut" })
           .to(wipe, { progress: 0, duration: 1.1, ease: "power2.inOut" }, "+=0.45");
-        hintTween = gsap.to(hint, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power3.out", delay: 0.6 });
       };
       const stopWaiting = whenIntroReady(() => {
         entrance.play();
@@ -264,7 +256,7 @@ export default function Hero() {
       {/* Portrait: centred, standing on the bottom edge. Black and white underneath, colour in slices on top. */}
       <div ref={portraitRef} className="hero-portrait">
         <Image
-          src="/hero/nikhil.webp"
+          src="/hero/nikhil-smile.webp"
           alt={`${siteConfig.name}, ${siteConfig.role}`}
           fill
           priority
@@ -286,7 +278,7 @@ export default function Hero() {
               style={{ top: `${(-((i * 100) / SLICES) / SLICE_H) * 100}%`, height: `${(100 * 100) / SLICE_H}%` }}
             >
               <Image
-                src="/hero/nikhil.webp"
+                src="/hero/nikhil-smile.webp"
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 60vw, (min-width: 640px) 90vw, 170vw"
@@ -320,20 +312,6 @@ export default function Hero() {
         </span>
       </div>
 
-      {/* Cue: a swiping hand on touch screens, a mouse wheel with a pointer */}
-      <div ref={hintRef} className="hero-hint" aria-hidden="true">
-        <svg className="hero-hint-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 11.5V4.75a1.5 1.5 0 0 1 3 0v5.75M12 9.75a1.5 1.5 0 0 1 3 0v1.5M15 10.75a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.7a5 5 0 0 1-4.1-2.15l-2.6-3.7a1.5 1.5 0 0 1 2.35-1.85L9 15" />
-        </svg>
-        <svg className="hero-hint-mouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-          <rect x="6" y="2.5" width="12" height="19" rx="6" />
-          <path className="hero-hint-wheel" d="M12 7v3" />
-        </svg>
-        <span>
-          <span className="hero-hint-touch">Swipe up for colour</span>
-          <span className="hero-hint-fine">Scroll for colour</span>
-        </span>
-      </div>
 
       {/* Role */}
       <p data-hero-intro className="hero-role">
