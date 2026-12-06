@@ -62,7 +62,7 @@ npm run videos:fetch -- --source=client --i-have-permission beauty-trendz
 ```
 
 Both need `ffmpeg` on PATH; they transcode to muted H.264 (720p desktop, 480p mobile) and write a poster.
-Or drop your own `hero.mp4` / `hero-mobile.mp4` / `poster.webp` into the folder. `npm run videos:placeholders -- --force` regenerates the placeholders.
+Or drop your own `hero.mp4` / `hero-mobile.mp4` / `poster.webp` into the folder.
 
 Behaviour (`components/projects/ProjectVideo.tsx`): muted, looped, `playsInline`; nothing downloads until the clip is near the
 viewport; plays only while visible; phones get the lighter file; reduced-motion and Data Saver users get the poster only;

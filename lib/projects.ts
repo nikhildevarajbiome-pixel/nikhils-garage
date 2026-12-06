@@ -61,7 +61,7 @@ export interface Project {
   /** Only list technologies that have been verified. Empty = block hidden. */
   technologies: string[];
   screens: ProjectScreens;
-  /** Cinematic backdrop clip. Files live in public/videos/<slug>/ (placeholders until real footage is added). */
+  /** Cinematic backdrop clip. Files live in public/videos/<slug>/. */
   video: ProjectVideo;
   colors: ProjectColors;
   typeface: "sans" | "serif";
