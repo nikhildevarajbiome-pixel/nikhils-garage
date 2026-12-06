@@ -7,7 +7,7 @@ import { runMedia, whenIntroReady } from "@/lib/animation-utils";
 import { siteConfig } from "@/lib/site";
 import { buildContourSegments, CONTOUR_H, CONTOUR_W } from "@/lib/contours";
 
-const HELMET_SRC = "/hero/helmet.webp";
+const HELMET_SRC = "/hero/nikhil-portrait.webp";
 
 /** Draws the contour lines onto a canvas once (cover-fit), so moving them later is only a transform. */
 function paintContours(
@@ -255,13 +255,42 @@ export default function Hero() {
         );
       });
 
-      // Intro, once the page loader has lifted.
-      gsap.set(portrait, { autoAlpha: 0, yPercent: 6 });
+      // Intro, once the page loader has lifted. The photo assembles itself: its strips swirl in
+      // from the left and the right on curved paths, blurred and faded, and merge into one image.
+      const bwBase = root.querySelector<HTMLElement>("[data-bw-base]");
+      const inSlices = gsap.utils.toArray<HTMLElement>("[data-in-slice]", root);
+      const MERGE = 1.5;
       gsap.set(intro, { autoAlpha: 0, y: 24 });
+      gsap.set(bwBase, { autoAlpha: 0 });
+      inSlices.forEach((slice, i) => {
+        const side = i % 2 === 0 ? -1 : 1;
+        // strips near the middle arrive first, the outer ones trail behind like spiral arms
+        const fromCentre = Math.abs(i - (SLICES - 1) / 2) / ((SLICES - 1) / 2);
+        gsap.set(slice, {
+          autoAlpha: 0,
+          x: side * window.innerWidth * (0.55 + fromCentre * 0.35),
+          y: side * (40 + fromCentre * 90) * (i < SLICES / 2 ? -1 : 1),
+          rotate: side * (14 + fromCentre * 22),
+          scale: 1.25,
+          filter: "blur(10px)",
+        });
+      });
       const entrance = gsap
         .timeline({ paused: true, defaults: { ease: "expo.out" } })
-        .to(portrait, { autoAlpha: 1, yPercent: 0, duration: 1.6 }, 0)
-        .to(intro, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.25);
+        .set(portrait, { autoAlpha: 1 }, 0);
+      inSlices.forEach((slice, i) => {
+        const fromCentre = Math.abs(i - (SLICES - 1) / 2) / ((SLICES - 1) / 2);
+        entrance.to(
+          slice,
+          { autoAlpha: 1, x: 0, y: 0, rotate: 0, scale: 1, filter: "blur(0px)", duration: MERGE, ease: "power4.out" },
+          fromCentre * 0.35,
+        );
+      });
+      entrance
+        // hand over to the single image once every strip has landed (no seams left behind)
+        .set(bwBase, { autoAlpha: 1 })
+        .set(inSlices, { autoAlpha: 0, clearProps: "filter" })
+        .to(intro, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.5);
       // Peek: colour swipes in by itself and back out, over and over, so visitors see there is
       // something to scroll for.
       function startPeek() {
@@ -356,7 +385,7 @@ export default function Hero() {
 
       const stopWaiting = whenIntroReady(() => {
         entrance.play();
-        gsap.delayedCall(1.1, startPeek);
+        gsap.delayedCall(MERGE + 0.6, startPeek);
       });
 
       // Marquee, portrait parallax and globe share one ticker; paused while the hero is off screen.
@@ -528,7 +557,7 @@ export default function Hero() {
         ref={portraitRef}
         className="hero-helmet"
         role="img"
-        aria-label={`${siteConfig.name}'s racing helmet`}
+        aria-label={`Portrait of ${siteConfig.name}`}
       >
         <div className="hero-helmet-light" aria-hidden="true" />
         <div ref={tiltRef} className="hero-helmet-tilt">
@@ -536,7 +565,24 @@ export default function Hero() {
             className="hero-helmet-view"
             style={{ "--helmet": `url(${HELMET_SRC})` } as React.CSSProperties}
           >
-            <div className="hero-helmet-img hero-bw" />
+            <div data-bw-base className="hero-helmet-img hero-bw" />
+            {/* entrance: the black and white photo in strips that swirl together */}
+            {Array.from({ length: SLICES }, (_, i) => (
+              <div
+                key={`in${i}`}
+                data-in-slice={i}
+                className="hero-in-slice"
+                style={{ top: `${(i * 100) / SLICES}%`, height: `${SLICE_H}%` }}
+              >
+                <div
+                  className="hero-helmet-img hero-bw"
+                  style={{
+                    top: `${(-((i * 100) / SLICES) / SLICE_H) * 100}%`,
+                    height: `${(100 * 100) / SLICE_H}%`,
+                  }}
+                />
+              </div>
+            ))}
             {Array.from({ length: SLICES }, (_, i) => (
               <div
                 key={i}
