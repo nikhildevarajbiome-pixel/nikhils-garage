@@ -90,6 +90,31 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
 
         // Slide (1) then a short hold on the last card (HOLD) before the section scrolls away.
         const HOLD = 0.12;
+
+        // Phone browsers grow/shrink the viewport when their address bar hides or shows. ScrollTrigger
+        // ignores those height-only resizes (to avoid refresh storms), but this pin starts at
+        // "center center", so a stale height made the strip start moving before the section was
+        // in place and it could arrive already showing card 2. Re-measure once the height settles,
+        // never while the strip itself is pinned (that would jump it mid-swipe).
+        let heightStale = false;
+        let lastHeight = window.innerHeight;
+        let heightTimer = 0;
+        const scheduleRefresh = () => {
+          window.clearTimeout(heightTimer);
+          heightTimer = window.setTimeout(() => {
+            if (timeline.scrollTrigger?.isActive) return;
+            heightStale = false;
+            lastHeight = window.innerHeight;
+            ScrollTrigger.refresh();
+          }, 250);
+        };
+        const onResize = () => {
+          if (Math.abs(window.innerHeight - lastHeight) < 2) return;
+          heightStale = true;
+          if (!timeline.scrollTrigger?.isActive) scheduleRefresh();
+        };
+        window.addEventListener("resize", onResize);
+
         const timeline = gsap.timeline({
           defaults: { ease: "none" },
           onUpdate: updateCounter,
@@ -103,6 +128,9 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
             scrub: touch ? true : 0.4,
             invalidateOnRefresh: true,
             onUpdate: (self) => gsap.set(bar, { scaleX: Math.min(1, self.progress * (1 + HOLD)) }),
+            onToggle: (self) => {
+              if (!self.isActive && heightStale) scheduleRefresh();
+            },
           },
         });
         timeline.to(track, { x: () => -distance(), duration: 1 }).to({}, { duration: HOLD });
@@ -146,6 +174,8 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
 
         return () => {
           ScrollTrigger.removeEventListener("refresh", measure);
+          window.removeEventListener("resize", onResize);
+          window.clearTimeout(heightTimer);
           observer.disconnect();
           window.clearTimeout(timer);
           scroller.style.overflowX = "";
