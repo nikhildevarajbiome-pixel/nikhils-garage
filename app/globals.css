@@ -698,6 +698,9 @@ html.has-cursor * {
 }
 
 .hero-marquee {
+  --mq: 34vw; /* name size */
+  /* room under the line so descenders (the "j" in Devaraj) aren't cut off by overflow: hidden */
+  --mq-tail: calc(var(--mq) * 0.24);
   position: absolute;
   inset-inline: 0;
   top: 54svh;
@@ -714,19 +717,19 @@ html.has-cursor * {
   display: block;
   padding-right: 0.18em;
   white-space: nowrap;
-  font-size: 34vw;
+  font-size: var(--mq);
   font-weight: 500;
   line-height: 0.9;
+  padding-bottom: var(--mq-tail);
   letter-spacing: -0.035em;
   color: #fff;
 }
 @media (min-width: 640px) and (max-width: 1023px) {
-  .hero-marquee { top: 50svh; }
-  .hero-marquee-track span { font-size: 26vw; }
+  .hero-marquee { top: 50svh; --mq: 26vw; }
 }
 @media (min-width: 1024px) {
-  .hero-marquee { top: auto; bottom: 7svh; }
-  .hero-marquee-track span { font-size: clamp(9rem, 15vw, 17rem); }
+  /* bottom-anchored: drop by the tail room so the letters stay exactly where they were */
+  .hero-marquee { top: auto; bottom: calc(7svh - var(--mq-tail)); --mq: clamp(9rem, 15vw, 17rem); }
 }
 
 .hero-role {
