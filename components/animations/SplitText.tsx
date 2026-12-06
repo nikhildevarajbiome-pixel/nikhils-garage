@@ -44,7 +44,8 @@ export default function SplitText({
       if (c.reduce) return;
 
       const inners = root.querySelectorAll<HTMLElement>(".split-inner");
-      gsap.set(inners, { yPercent: 115 });
+      // Italic words have a deeper mask (room for their tails), so start them lower to stay hidden.
+      gsap.set(inners, { yPercent: (_: number, el: HTMLElement) => (el.classList.contains("italic") ? 145 : 115) });
 
       const vars: gsap.TweenVars = {
         yPercent: 0,
@@ -68,19 +69,16 @@ export default function SplitText({
     });
   }, [mode, delay, stagger]);
 
+  const isItalic = (word: string) => italicWords.includes(word.replace(/[.,]/g, ""));
+
   return (
     <Tag ref={ref} className={cn("reveal-hide", className)}>
       <span className="sr-only-text">{text}</span>
       <span aria-hidden="true">
         {words.map((word, i) => (
           <span key={`${word}-${i}`}>
-            <span className="split-mask">
-              <span
-                className={cn(
-                  "split-inner",
-                  italicWords.includes(word.replace(/[.,]/g, "")) && "font-serif italic font-normal",
-                )}
-              >
+            <span className={cn("split-mask", isItalic(word) && "split-mask-italic")}>
+              <span className={cn("split-inner", isItalic(word) && "font-serif italic font-normal")}>
                 {word}
               </span>
             </span>
