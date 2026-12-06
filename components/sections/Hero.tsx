@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { runMedia, whenIntroReady } from "@/lib/animation-utils";
+import { HANDOFF } from "@/lib/helmet-handoff";
 import { siteConfig } from "@/lib/site";
 import { buildContourSegments, CONTOUR_H, CONTOUR_W } from "@/lib/contours";
 
@@ -235,6 +237,33 @@ export default function Hero() {
         });
         return () => window.removeEventListener("scroll", dismiss);
       }
+
+      // Helmet hand-off: the hero holds still while the colour wipe finishes, then the Venom
+      // helmet rolls out to the right and the skull helmet (IntroHelmet) takes its place.
+      ScrollTrigger.create({
+        trigger: root,
+        start: "top top",
+        end: () => "+=" + Math.round(window.innerHeight * HANDOFF.pin),
+        pin: true,
+        refreshPriority: 10,
+        invalidateOnRefresh: true,
+      });
+      gsap.fromTo(
+        portrait,
+        { x: 0, rotate: 0 },
+        {
+          x: () => window.innerWidth * 0.95,
+          rotate: 42,
+          ease: "power2.in",
+          immediateRender: false,
+          scrollTrigger: {
+            start: () => window.innerHeight * HANDOFF.outStart,
+            end: () => window.innerHeight * HANDOFF.outEnd,
+            scrub: 0.4,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
 
       // Black and white -> colour, slice by slice, alternating sides.
       const wipe = gsap.timeline({
