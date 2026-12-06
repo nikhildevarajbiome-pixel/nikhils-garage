@@ -646,14 +646,16 @@ html.has-cursor * {
   min-height: 560px;
   background: radial-gradient(120% 90% at 50% 35%, #222, var(--color-ink));
 }
-/* Helmet: centred, floating above the marquee. Width drives the size; height follows the image. */
+/* Portrait: centred, standing up from the bottom edge (cut at the waist), in front of the name
+   marquee. Width drives the size; height follows the image. */
 .hero-helmet {
-  --hw: min(94vw, 62svh * 1.09);
+  --hw: min(132vw, 80svh * 1129 / 1240);
   position: absolute;
-  top: 22svh;
+  /* a little below the edge, so the gentle float never shows the cut-off */
+  bottom: -2svh;
   left: 50%;
   width: var(--hw);
-  aspect-ratio: 1200 / 1100;
+  aspect-ratio: 1129 / 1240;
   /* centred without `translate`, which the float/parallax uses */
   margin-left: calc(var(--hw) / -2);
   /* in front of the name marquee, which passes behind it */
@@ -661,14 +663,14 @@ html.has-cursor * {
   perspective: 1200px;
   will-change: transform, translate;
   user-select: none;
-  /* horizontal finger swipes colour the helmet; vertical drags still scroll the page */
+  /* horizontal finger swipes colour the photo; vertical drags still scroll the page */
   touch-action: pan-y;
 }
 @media (min-width: 640px) and (max-width: 1023px) {
-  .hero-helmet { --hw: min(78vw, 56svh * 1.09); top: 14svh; }
+  .hero-helmet { --hw: min(84vw, 84svh * 1129 / 1240); }
 }
 @media (min-width: 1024px) {
-  .hero-helmet { --hw: min(60vw, 66svh * 1.09); top: 12svh; }
+  .hero-helmet { --hw: min(64vw, 92svh * 1129 / 1240); }
 }
 /* soft studio light behind the (black) helmet and a contact shadow under it; static, painted once */
 .hero-helmet-light {
@@ -806,6 +808,19 @@ html.has-cursor * {
 /* Hero helmet: black and white underneath, colour wiped in by scroll through horizontal slices */
 .hero-bw {
   filter: grayscale(1) contrast(1.06);
+}
+/* with motion on, the photo is assembled by the entrance strips, so it starts hidden (no flash
+   of the finished photo before the script runs) */
+html.motion [data-bw-base] {
+  visibility: hidden;
+}
+/* entrance strips: hidden until the merge animation runs (and never shown without motion) */
+.hero-in-slice {
+  position: absolute;
+  inset-inline: 0;
+  overflow: hidden;
+  visibility: hidden;
+  will-change: transform, filter, opacity;
 }
 .hero-slice {
   position: absolute;
