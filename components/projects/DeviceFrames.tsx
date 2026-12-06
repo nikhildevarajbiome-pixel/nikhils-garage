@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import type { Screenshot } from "@/lib/projects";
 import { cn } from "@/lib/utils";
+import { blurProps } from "@/lib/blur";
 
 /**
  * Presentation frames for REAL client screenshots. Both frames expose the hooks the
@@ -16,6 +17,8 @@ interface BrowserFrameProps {
   domain: string;
   sizes?: string;
   className?: string;
+  /** Start downloading straight away instead of when near the viewport (e.g. sideways galleries). */
+  eager?: boolean;
   /** Custom screen content (e.g. a scrolling full-page preview) instead of a single image. */
   children?: ReactNode;
   ratio?: string;
@@ -28,6 +31,7 @@ export function BrowserFrame({
   className,
   children,
   ratio = "1440 / 900",
+  eager = false,
 }: BrowserFrameProps) {
   return (
     <div
@@ -58,7 +62,10 @@ export function BrowserFrame({
                     alt={shot.alt}
                     fill
                     sizes={sizes}
+                    loading={eager ? "eager" : undefined}
+                    {...blurProps(shot.src)}
                     className="object-cover object-top"
+                    style={{ objectPosition: "top" }}
                   />
                 ) : null}
               </div>
@@ -83,9 +90,10 @@ interface PhoneFrameProps {
   sizes?: string;
   className?: string;
   children?: ReactNode;
+  eager?: boolean;
 }
 
-export function PhoneFrame({ shot, sizes = "(min-width: 1024px) 14vw, 40vw", className, children }: PhoneFrameProps) {
+export function PhoneFrame({ shot, sizes = "(min-width: 1024px) 14vw, 40vw", className, children, eager = false }: PhoneFrameProps) {
   return (
     <div
       className={cn(
@@ -108,7 +116,10 @@ export function PhoneFrame({ shot, sizes = "(min-width: 1024px) 14vw, 40vw", cla
                     alt={shot.alt}
                     fill
                     sizes={sizes}
+                    loading={eager ? "eager" : undefined}
+                    {...blurProps(shot.src)}
                     className="object-cover object-top"
+                    style={{ objectPosition: "top" }}
                   />
                 ) : null}
               </div>

@@ -12,22 +12,23 @@ import { MQ, registerGsap } from "@/lib/animation-utils";
  * Reduced motion: the car is parked in the middle and nothing moves.
  *
  * Wheel centres and diameters are percentages of each car image (public/f1/car-*.webp).
+ * The wheel sprites are perfect circles centred on the axle (hub), so they spin without wobbling.
  */
 const CARS = {
   right: {
     src: "/f1/car-right.webp",
     ratio: 1000 / 247,
     wheels: [
-      { src: "/f1/wheel-right-0.webp", x: 13.89, y: 67.18, d: 15.76 },
-      { src: "/f1/wheel-right-1.webp", x: 79.05, y: 67.77, d: 15.76 },
+      { src: "/f1/wheel-right-0.webp", x: 13.96, y: 66.78, d: 15.43 },
+      { src: "/f1/wheel-right-1.webp", x: 79.18, y: 67.5, d: 15.46 },
     ],
   },
   left: {
     src: "/f1/car-left.webp",
     ratio: 1000 / 235,
     wheels: [
-      { src: "/f1/wheel-left-0.webp", x: 20.99, y: 66.95, d: 14.84 },
-      { src: "/f1/wheel-left-1.webp", x: 86.5, y: 66.38, d: 15.52 },
+      { src: "/f1/wheel-left-0.webp", x: 21.02, y: 66.81, d: 14.64 },
+      { src: "/f1/wheel-left-1.webp", x: 86.37, y: 66.09, d: 15.19 },
     ],
   },
 } as const;
@@ -63,11 +64,13 @@ export default function F1Track() {
       const dir: Dir = direction < 0 ? "left" : "right";
       if (track.dataset.dir !== dir) track.dataset.dir = dir;
 
-      // Rotation = distance / circumference. Diameter is a share of the car width.
-      const wheelDiameter = (carWidth * CARS[dir].wheels[0].d) / 100;
-      const spin = (x / (Math.PI * wheelDiameter)) * 360;
+      // Rotation = distance / circumference, per wheel (front and rear differ slightly).
+      // Diameter is a share of the car width.
       track.style.setProperty("--car-x", `${x}px`);
-      track.style.setProperty("--spin", `${spin}deg`);
+      CARS[dir].wheels.forEach((wheel, i) => {
+        const spin = (x / (Math.PI * ((carWidth * wheel.d) / 100))) * 360;
+        track.style.setProperty(`--spin-${i}`, `${(spin % 360).toFixed(2)}deg`);
+      });
 
       track.dataset.moving = "true";
       window.clearTimeout(streakTimer);
@@ -111,7 +114,7 @@ export default function F1Track() {
           <span key={dir} className={`f1-car-body f1-car-${dir}`} style={{ aspectRatio: `${CARS[dir].ratio}` }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- transparent sprite layers, sized by CSS */}
             <img src={CARS[dir].src} alt="" width={1000} height={Math.round(1000 / CARS[dir].ratio)} loading="lazy" decoding="async" draggable={false} />
-            {CARS[dir].wheels.map((wheel) => (
+            {CARS[dir].wheels.map((wheel, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={wheel.src}
@@ -121,7 +124,7 @@ export default function F1Track() {
                 loading="lazy"
                 decoding="async"
                 draggable={false}
-                style={{ left: `${wheel.x}%`, top: `${wheel.y}%`, width: `${wheel.d}%` }}
+                style={{ left: `${wheel.x}%`, top: `${wheel.y}%`, width: `${wheel.d}%`, ["--spin" as string]: `var(--spin-${i})` }}
               />
             ))}
           </span>

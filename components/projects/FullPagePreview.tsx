@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import { blurProps } from "@/lib/blur";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BrowserFrame, PhoneFrame } from "@/components/projects/DeviceFrames";
@@ -58,6 +59,7 @@ export default function FullPagePreview({ shot, domain, device }: FullPagePrevie
         height={shot.height}
         sizes={device === "desktop" ? "(min-width: 1024px) 70vw, 92vw" : "(min-width: 1024px) 22vw, 60vw"}
         style={{ width: "100%", height: "auto" }}
+        {...blurProps(shot.src)}
         onLoad={() => {
           registerGsap();
           ScrollTrigger.refresh();

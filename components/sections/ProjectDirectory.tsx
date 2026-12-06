@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import Image from "next/image";
+import { blurProps } from "@/lib/blur";
 import Reveal from "@/components/animations/Reveal";
 import SplitText from "@/components/animations/SplitText";
 import TransitionLink from "@/components/ui/TransitionLink";
@@ -152,6 +153,7 @@ export default function ProjectDirectory({ projects }: { projects: Project[] }) 
                   alt={`${project.name} website preview`}
                   fill
                   sizes="80px"
+                  {...blurProps(project.screens.desktopHero.src)}
                   className="object-cover object-top"
                 />
               </span>
@@ -179,6 +181,8 @@ export default function ProjectDirectory({ projects }: { projects: Project[] }) 
               alt=""
               fill
               sizes="28rem"
+              loading="eager"
+              fetchPriority="low"
               className="object-cover object-top"
             />
           </div>
