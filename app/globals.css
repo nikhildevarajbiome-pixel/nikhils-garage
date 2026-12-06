@@ -689,13 +689,6 @@ html.has-cursor * {
   position: absolute;
   inset: 0;
 }
-/* second helmet; off until the scroll sequence brings it in (no flash before JS) */
-.hero-skull-view {
-  position: absolute;
-  inset: 4% 3% 0;
-  pointer-events: none;
-  visibility: hidden;
-}
 .hero-helmet-img {
   position: absolute;
   inset-inline: 0;
@@ -896,4 +889,3 @@ html.has-cursor * {
     display: none;
   }
 }
-
