@@ -283,7 +283,10 @@ export default function Navigation() {
           ["--curtain-bg" as string]: "#171717",
         }}
       >
-        <div className="flex h-full flex-col justify-between gap-8 overflow-y-auto overscroll-contain px-gutter pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-24 lg:pt-28">
+        {/* Content fits the visible screen (dvh); the curtain behind it stays full height (lvh), so
+            an app opened from the home screen, or Safari with its bars showing, never cuts off the
+            contact links at the bottom. */}
+        <div className="flex h-full max-h-[100dvh] flex-col justify-between gap-8 overflow-y-auto overscroll-contain px-gutter pb-[calc(env(safe-area-inset-bottom)+1.75rem)] pt-24 lg:pt-28">
           <ul className="flex flex-col gap-1 lg:gap-2">
             {MENU_ITEMS.map((item, i) => (
               <li key={item.label} className="overflow-hidden">
