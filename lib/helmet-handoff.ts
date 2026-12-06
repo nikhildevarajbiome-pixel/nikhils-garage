@@ -1,14 +1,12 @@
 /**
- * Timing of the helmet hand-off between the hero and the Introduction, in viewport heights of
- * scroll from the top of the page. Shared by Hero (pin + Venom helmet out) and IntroHelmet
- * (skull helmet in, then down into the Introduction).
+ * Scroll timing of the hero's two-helmet sequence, in viewport heights from the top of the page.
+ * The hero stays pinned throughout: the Venom helmet (already in colour) slides out as the skull
+ * helmet slides in black and white, then the skull helmet colours in.
  */
 export const HANDOFF = {
-  /** The hero stays pinned for this long; the colour wipe (0 → 0.65) plays inside it. */
-  pin: 1,
-  /** Venom helmet rolls out to the right. */
-  outStart: 0.62,
-  outEnd: 0.92,
-  /** Skull helmet rolls in from the left into the same spot (ends when the pin releases). */
-  inStart: 0.7,
+  pin: 1.3,
+  swapStart: 0.08,
+  swapEnd: 0.55,
+  colourStart: 0.6,
+  colourEnd: 1.2,
 } as const;

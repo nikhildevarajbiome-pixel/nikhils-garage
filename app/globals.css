@@ -689,6 +689,13 @@ html.has-cursor * {
   position: absolute;
   inset: 0;
 }
+/* second helmet; off until the scroll sequence brings it in (no flash before JS) */
+.hero-skull-view {
+  position: absolute;
+  inset: 4% 3% 0;
+  pointer-events: none;
+  visibility: hidden;
+}
 .hero-helmet-img {
   position: absolute;
   inset-inline: 0;
@@ -890,47 +897,3 @@ html.has-cursor * {
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Introduction helmet (components/sections/IntroHelmet.tsx)                  */
-/* -------------------------------------------------------------------------- */
-.intro-helmet {
-  position: relative;
-  width: min(72vw, 22rem);
-  margin-inline: auto;
-}
-@media (min-width: 1024px) {
-  .intro-helmet {
-    width: 100%;
-    max-width: 24rem;
-    margin-inline: 0;
-  }
-}
-.intro-helmet-inner {
-  position: relative;
-  will-change: transform;
-}
-.intro-helmet-inner img {
-  position: relative;
-  z-index: 1;
-}
-/* soft contact shadow so the helmet sits on the page instead of floating */
-.intro-helmet-shadow {
-  position: absolute;
-  left: 14%;
-  right: 14%;
-  bottom: -4%;
-  height: 10%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
-}
-/* the flying copy (hero -> Introduction); positioned entirely by transform */
-.intro-helmet-fly {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 40;
-  visibility: hidden;
-  pointer-events: none;
-  transform-origin: 50% 50%;
-  will-change: transform;
-}
