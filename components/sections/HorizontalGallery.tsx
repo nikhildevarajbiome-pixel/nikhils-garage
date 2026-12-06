@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SplitText from "@/components/animations/SplitText";
 import MagneticButton from "@/components/ui/MagneticButton";
 import TransitionLink from "@/components/ui/TransitionLink";
@@ -13,9 +14,9 @@ import type { Project } from "@/lib/projects";
 
 /**
  * Horizontal gallery of all projects.
- * Desktop: the section pins and vertical scroll drives the track sideways (distance = real overflow,
- * nothing padded). Images parallax inside their frames via containerAnimation.
- * Mobile: a native touch-scrolling, snap-aligned strip — no pinning, no scroll trapping.
+ * The section pins and vertical scroll drives the track sideways until the last card reaches the
+ * right-hand gutter, holds briefly, then releases. Images parallax inside their frames via
+ * containerAnimation. Without motion: a native touch-scrolling, snap-aligned strip.
  */
 export default function HorizontalGallery({ projects }: { projects: Project[] }) {
   const rootRef = useRef<HTMLElement>(null);
@@ -50,36 +51,50 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
           scroller.style.overflowX = "hidden";
           scroller.scrollLeft = 0;
         }
-        const distance = () => Math.max(0, track.scrollWidth - window.innerWidth);
+        const touch = window.matchMedia("(pointer: coarse)").matches;
+        const lastPanel = panels[panels.length - 1];
 
-        const tween = gsap.to(track, {
-          x: () => -distance(),
-          ease: "none",
+        // Exact travel: stop when the last card sits on the right-hand gutter (no empty space after it).
+        // Measured from the real layout every refresh; clientWidth ignores pinch-zoom and scrollbars.
+        const distance = () => {
+          if (!lastPanel) return 0;
+          const gutter = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+          return Math.max(0, lastPanel.offsetLeft + lastPanel.offsetWidth + gutter - document.documentElement.clientWidth);
+        };
+
+        const updateCounter = () => {
+          const x = Number(gsap.getProperty(track, "x")) || 0;
+          const center = -x + document.documentElement.clientWidth / 2;
+          let best = 0;
+          let bestDistance = Infinity;
+          panels.forEach((panel, i) => {
+            const d = Math.abs(panel.offsetLeft + panel.offsetWidth / 2 - center);
+            if (d < bestDistance) {
+              bestDistance = d;
+              best = i;
+            }
+          });
+          setCounter(best);
+        };
+
+        // Slide (1) then a short hold on the last card (HOLD) before the section scrolls away.
+        const HOLD = 0.12;
+        const timeline = gsap.timeline({
+          defaults: { ease: "none" },
+          onUpdate: updateCounter,
           scrollTrigger: {
             trigger: root,
             start: c.mobile ? "center center" : "top top",
-            end: () => "+=" + Math.round(distance() * (c.mobile ? 1 : 0.85)),
+            end: () => "+=" + Math.round(distance() * (c.mobile ? 1 : 0.85) * (1 + HOLD)),
             pin: true,
-            anticipatePin: 1,
-            scrub: c.mobile ? 0.3 : 0.5,
+            // Touch scrolling is already smooth (momentum); extra smoothing only makes the strip lag
+            // behind and keep moving after the section has been released.
+            scrub: touch ? true : 0.4,
             invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              gsap.set(bar, { scaleX: self.progress });
-              const x = Number(gsap.getProperty(track, "x")) || 0;
-              const center = -x + window.innerWidth / 2;
-              let best = 0;
-              let bestDistance = Infinity;
-              panels.forEach((panel, i) => {
-                const d = Math.abs(panel.offsetLeft + panel.offsetWidth / 2 - center);
-                if (d < bestDistance) {
-                  bestDistance = d;
-                  best = i;
-                }
-              });
-              setCounter(best);
-            },
+            onUpdate: (self) => gsap.set(bar, { scaleX: Math.min(1, self.progress * (1 + HOLD)) }),
           },
         });
+        timeline.to(track, { x: () => -distance(), duration: 1 }).to({}, { duration: HOLD });
 
         panels.forEach((panel) => {
           const img = panel.querySelector("[data-parallax]");
@@ -93,7 +108,7 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
               ease: "none",
               scrollTrigger: {
                 trigger: panel,
-                containerAnimation: tween,
+                containerAnimation: timeline,
                 start: "left right",
                 end: "right left",
                 scrub: true,
@@ -101,7 +116,26 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
             },
           );
         });
+
+        // Card widths follow the viewport height (svh). Touch browsers change height when their bars
+        // show or hide, and ScrollTrigger deliberately ignores height-only resizes there, so the travel
+        // distance went stale and the strip slid past the last card. Re-measure whenever the strip's
+        // real width changes.
+        let lastWidth = track.scrollWidth;
+        let timer = 0;
+        const observer = new ResizeObserver(() => {
+          const width = track.scrollWidth;
+          if (Math.abs(width - lastWidth) < 2) return;
+          lastWidth = width;
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => ScrollTrigger.refresh(), 150);
+        });
+        observer.observe(track);
+        panels.forEach((panel) => observer.observe(panel));
+
         return () => {
+          observer.disconnect();
+          window.clearTimeout(timer);
           scroller.style.overflowX = "";
         };
       }
@@ -146,7 +180,7 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
         ref={scrollerRef}
         className="no-scrollbar mt-10 overflow-x-auto overscroll-x-contain scroll-px-gutter snap-x snap-mandatory lg:mt-0 lg:overflow-visible lg:snap-none"
       >
-        <div ref={trackRef} className="relative flex w-max items-center gap-5 px-gutter lg:gap-[4vw] lg:pr-[10vw]">
+        <div ref={trackRef} className="relative flex w-max items-center gap-5 px-gutter lg:gap-[4vw]">
           {/* Desktop heading panel */}
           <div data-g-heading className="hidden w-[40vw] shrink-0 lg:block">
             <p className="eyebrow mb-6 text-mute">Selected work — {formatIndex(projects.length)}</p>
