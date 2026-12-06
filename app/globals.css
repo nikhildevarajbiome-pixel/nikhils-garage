@@ -831,8 +831,8 @@ html.has-cursor * {
   position: absolute;
   top: 0;
   left: 0;
-  width: 30rem;
-  height: 30rem;
+  width: 34rem;
+  height: 34rem;
   overflow: hidden;
   border-radius: 50%;
   -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
@@ -844,6 +844,36 @@ html.has-cursor * {
   height: var(--hero-h-px, 100svh);
   will-change: transform;
 }
-@media not ((hover: hover) and (pointer: fine)) {
-  .hero-contours-glow { display: none; }
+
+
+/* Name marquee: a lime-green copy sweeps in left to right, holds, then white takes over again */
+.hero-marquee-green .hero-marquee-track span {
+  color: #d2ff00;
+}
+.hero-marquee-green {
+  clip-path: inset(0 100% 0 0);
+  animation: hero-name-sweep 7s infinite;
+}
+.hero-offscreen .hero-marquee-green {
+  animation-play-state: paused;
+}
+@keyframes hero-name-sweep {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  20%,
+  45% {
+    clip-path: inset(0 0 0 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  65%,
+  100% {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-marquee-green {
+    display: none;
+  }
 }
