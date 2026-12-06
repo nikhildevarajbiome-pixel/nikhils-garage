@@ -590,6 +590,8 @@ html.has-cursor * {
   --car-w: clamp(220px, 34vw, 460px);
   --car-x: -100%;
   --spin: 0deg;
+  --spin-0: 0deg;
+  --spin-1: 0deg;
   height: calc(var(--car-w) / 4 + 2.5rem);
 }
 
