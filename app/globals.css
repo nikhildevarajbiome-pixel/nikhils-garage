@@ -814,3 +814,110 @@ html.has-cursor * {
     background: rgb(255 255 255 / 0.08);
   }
 }
+
+/* Hero portrait: black and white underneath, colour wiped in by scroll through horizontal slices */
+.hero-bw {
+  filter: grayscale(1) contrast(1.06);
+}
+.hero-slice {
+  position: absolute;
+  inset-inline: 0;
+  overflow: hidden;
+  /* hidden until the scroll animation takes over (no colour flash before JS) */
+  clip-path: inset(0% 100% 0% 0%);
+  will-change: clip-path;
+}
+.hero-slice-img {
+  position: absolute;
+  inset-inline: 0;
+}
+
+/* Hero background: topographic contour lines (generated in lib/contours.ts) */
+.hero-contours-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* fade towards the edges so the lines never fight the type */
+  -webkit-mask-image: radial-gradient(85% 75% at 50% 45%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(85% 75% at 50% 45%, #000 35%, transparent 100%);
+}
+.hero-contours {
+  --cx: 50%;
+  --cy: -40%;
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.hero-contours svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.075);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.hero-contours svg path { vector-effect: non-scaling-stroke; }
+.hero-contours-glow {
+  stroke: rgb(255 255 255 / 0.42) !important;
+  -webkit-mask-image: radial-gradient(circle 16rem at var(--cx) var(--cy), #000, transparent);
+  mask-image: radial-gradient(circle 16rem at var(--cx) var(--cy), #000, transparent);
+}
+@media not ((hover: hover) and (pointer: fine)) {
+  .hero-contours-glow { display: none; }
+}
+
+/* Hero cue: swipe (touch) or scroll (pointer) for colour; hidden on the first scroll */
+.hero-hint {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 0.85rem);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  translate: -50% 0;
+  padding: 0.45rem 0.95rem 0.45rem 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: rgb(13 13 13 / 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  color: var(--color-paper);
+  visibility: hidden;
+  pointer-events: none;
+}
+.hero-hint svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.hero-hint-mouse,
+.hero-hint-fine { display: none; }
+.hero-hint-hand { animation: hero-swipe 1.8s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+.hero-hint-wheel { animation: hero-wheel 1.6s ease-in-out infinite; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-hint-hand,
+  .hero-hint-touch { display: none; }
+  .hero-hint-mouse { display: block; }
+  .hero-hint-fine { display: inline; }
+}
+@media (min-width: 1024px) {
+  .hero-hint { bottom: 1.6rem; font-size: 0.85rem; }
+}
+@keyframes hero-swipe {
+  0% { transform: translateY(5px); opacity: 0; }
+  20% { opacity: 1; }
+  70% { transform: translateY(-6px); opacity: 1; }
+  100% { transform: translateY(-8px); opacity: 0; }
+}
+@keyframes hero-wheel {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(4px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-hint-hand,
+  .hero-hint-wheel { animation: none; }
+}
