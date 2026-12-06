@@ -498,6 +498,9 @@ html.has-cursor * {
     gap: 0.22em;
     white-space: nowrap;
     will-change: transform, opacity;
+    /* Hidden from the first paint: before the script runs, all five greetings would otherwise
+       show stacked on top of each other for a moment. The loader timeline fades each one in. */
+    opacity: 0;
   }
   .loader-word::before {
     content: "";
