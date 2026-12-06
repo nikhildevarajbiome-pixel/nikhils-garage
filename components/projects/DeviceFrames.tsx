@@ -46,7 +46,7 @@ export function BrowserFrame({
           <i className="block size-2 rounded-full bg-white/20" />
           <i className="block size-2 rounded-full bg-white/20" />
         </span>
-        <span className="mx-auto max-w-[60%] truncate rounded-full bg-white/[0.06] px-4 py-0.5 text-[11px] text-white/50">
+        <span className="mx-auto max-w-[60%] truncate rounded-full bg-white/[0.06] px-4 py-0.5 text-[11px] text-white/70">
           {domain}
         </span>
         <span className="w-10" />

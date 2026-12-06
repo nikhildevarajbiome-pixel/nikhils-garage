@@ -11,6 +11,7 @@ import ProjectVideo from "@/components/projects/ProjectVideo";
 import MagneticButton from "@/components/ui/MagneticButton";
 import TransitionLink from "@/components/ui/TransitionLink";
 import { formatIndex, getNextProject, getProject, getProjects } from "@/lib/projects";
+import { siteConfig } from "@/lib/site";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -25,12 +26,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const project = getProject(slug);
   if (!project) return {};
   const title = `${project.name} — ${project.type}`;
+  // Same version tag as the screenshots, so a re-capture refreshes cached link previews too.
+  const version = project.screens.desktopHero.src.split("?")[1];
+  const image = {
+    url: `/og/${project.slug}.jpg${version ? `?${version}` : ""}`,
+    width: 1200,
+    height: 630,
+    alt: `${project.name} website by ${siteConfig.name}`,
+  };
   return {
     title,
     description: project.summary,
     alternates: { canonical: `/work/${project.slug}` },
-    openGraph: { title, description: project.summary, url: `/work/${project.slug}`, type: "article" },
-    twitter: { card: "summary_large_image", title, description: project.summary },
+    openGraph: { title, description: project.summary, url: `/work/${project.slug}`, type: "article", images: [image] },
+    twitter: { card: "summary_large_image", title, description: project.summary, images: [image] },
   };
 }
 
@@ -57,8 +66,37 @@ export default async function CaseStudyPage({ params }: PageProps) {
   const accent = { color: project.colors.accent } as CSSProperties;
   const [heroShot, ...moreShots] = project.screens.features;
 
+  const pageUrl = `${siteConfig.url}/work/${project.slug}`;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": `${pageUrl}#work`,
+        name: project.name,
+        headline: `${project.name} — ${project.type}`,
+        description: project.overview,
+        url: pageUrl,
+        image: `${siteConfig.url}/og/${project.slug}.jpg`,
+        genre: project.type,
+        about: project.industry,
+        creator: { "@id": `${siteConfig.url}/#person` },
+        ...(project.url ? { sameAs: project.url } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+          { "@type": "ListItem", position: 2, name: "Work", item: `${siteConfig.url}/#work` },
+          { "@type": "ListItem", position: 3, name: project.name, item: pageUrl },
+        ],
+      },
+    ],
+  };
+
   return (
     <article style={theme}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       {/* 1 — Cinematic introduction */}
       <header className="relative flex min-h-svh flex-col justify-end overflow-hidden px-gutter pb-12 pt-40 lg:pb-16">
         <ProjectVideo video={project.video} tint={project.colors.background} tintOpacity={0.7} />
@@ -77,15 +115,15 @@ export default async function CaseStudyPage({ params }: PageProps) {
 
         <dl className="relative z-10 mt-12 grid gap-6 border-t border-current/20 pt-6 sm:grid-cols-3">
           <div>
-            <dt className="eyebrow opacity-60">Industry</dt>
+            <dt className="eyebrow opacity-75">Industry</dt>
             <dd className="mt-2 text-lg font-medium">{project.industry}</dd>
           </div>
           <div>
-            <dt className="eyebrow opacity-60">Project type</dt>
+            <dt className="eyebrow opacity-75">Project type</dt>
             <dd className="mt-2 text-lg font-medium">{project.type}</dd>
           </div>
           <div>
-            <dt className="eyebrow opacity-60">Live website</dt>
+            <dt className="eyebrow opacity-75">Live website</dt>
             <dd className="mt-2 text-lg font-medium">
               <a href={project.url} target="_blank" rel="noopener noreferrer" className="line-link">
                 {project.domain}
@@ -98,7 +136,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       {/* 2 — Overview */}
       <section aria-label="Overview" className="px-gutter py-[7vh] lg:py-[9vh]">
         <div className="grid gap-10 lg:grid-cols-12">
-          <p className="eyebrow opacity-60 lg:col-span-3">Overview</p>
+          <p className="eyebrow opacity-75 lg:col-span-3">Overview</p>
           <Reveal as="p" className="lead lg:col-span-8 lg:col-start-4">
             {project.overview}
           </Reveal>
@@ -115,7 +153,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       {/* 4 — Design approach */}
       <section aria-label="Design approach" className="px-gutter py-[7vh] lg:py-[10vh]">
         <div className="grid gap-10 lg:grid-cols-12">
-          <p className="eyebrow opacity-60 lg:col-span-3">Design approach</p>
+          <p className="eyebrow opacity-75 lg:col-span-3">Design approach</p>
           <div className="lg:col-span-8 lg:col-start-4">
             <Reveal as="p" className="lead">
               {project.designApproach}
@@ -127,7 +165,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       {/* 5 — Key features */}
       <section aria-label="Key features" className="px-gutter pb-[7vh] lg:pb-[10vh]">
         <div className="grid gap-10 lg:grid-cols-12">
-          <p className="eyebrow opacity-60 lg:col-span-3">Key features</p>
+          <p className="eyebrow opacity-75 lg:col-span-3">Key features</p>
           <Reveal as="ol" stagger className="border-t border-current/20 lg:col-span-9">
             {project.features.map((feature, i) => (
               <li key={feature} className="flex items-baseline gap-6 border-b border-current/20 py-5 lg:gap-10 lg:py-7">
@@ -143,7 +181,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       {project.technologies.length > 0 ? (
         <section aria-label="Technology stack" className="px-gutter pb-[7vh] lg:pb-[10vh]">
           <div className="grid gap-10 lg:grid-cols-12">
-            <p className="eyebrow opacity-60 lg:col-span-3">Technology</p>
+            <p className="eyebrow opacity-75 lg:col-span-3">Technology</p>
             <ul className="flex flex-wrap gap-3 lg:col-span-9">
               {project.technologies.map((tech) => (
                 <li key={tech} className="rounded-full border border-current/25 px-5 py-2 text-sm">
@@ -176,7 +214,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       {/* 8 — Mobile screenshots */}
       <section aria-label="Mobile screenshots" className="px-gutter py-[6vh] lg:py-[8vh]">
         <div className="mb-12 grid gap-6 lg:mb-20 lg:grid-cols-12">
-          <p className="eyebrow opacity-60 lg:col-span-3">Mobile</p>
+          <p className="eyebrow opacity-75 lg:col-span-3">Mobile</p>
           <Reveal as="p" className="lead lg:col-span-8 lg:col-start-4">
             Designed to feel intentional on a phone, not shrunk down from the desktop.
           </Reveal>
@@ -194,7 +232,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
       {/* 9 — Full-page preview */}
       <section aria-label="Full page preview" className="px-gutter pb-[7vh] lg:pb-[10vh]">
         <div className="mb-10 flex items-baseline justify-between gap-6">
-          <p className="eyebrow opacity-60">Full-page preview</p>
+          <p className="eyebrow opacity-75">Full-page preview</p>
           <p className="eyebrow hidden opacity-60 sm:block">Scroll to travel the page</p>
         </div>
         <div className="mx-auto max-w-[1500px]">

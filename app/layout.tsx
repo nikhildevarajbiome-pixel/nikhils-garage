@@ -15,6 +15,7 @@ import SmoothScroll from "@/components/animations/SmoothScroll";
 import Footer from "@/components/layout/Footer";
 import Navigation from "@/components/layout/Navigation";
 import { siteConfig } from "@/lib/site";
+import { SERVICES } from "@/lib/services";
 
 const sans = Inter_Tight({
   subsets: ["latin"],
@@ -124,6 +125,33 @@ const structuredData = {
       description: siteConfig.description,
       inLanguage: "en-IN",
       publisher: { "@id": `${siteConfig.url}/#person` },
+    },
+    {
+      // Lets search engines match the site to local searches such as "web developer Bengaluru".
+      "@type": "ProfessionalService",
+      "@id": `${siteConfig.url}/#business`,
+      name: `${siteConfig.name} — Web Development`,
+      url: siteConfig.url,
+      image: `${siteConfig.url}/icons/helmet-512.png`,
+      description: siteConfig.description,
+      email: siteConfig.contact.email,
+      telephone: siteConfig.contact.phone,
+      priceRange: "₹₹",
+      address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" },
+      areaServed: [
+        { "@type": "City", name: "Bengaluru" },
+        { "@type": "Country", name: "India" },
+      ],
+      founder: { "@id": `${siteConfig.url}/#person` },
+      sameAs: [siteConfig.contact.instagram],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Web development services",
+        itemListElement: SERVICES.map((service) => ({
+          "@type": "Offer",
+          itemOffered: { "@type": "Service", name: service.title, description: service.description },
+        })),
+      },
     },
   ],
 };
