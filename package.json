@@ -13,7 +13,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "capture": "node scripts/capture-projects.mjs && node scripts/make-placeholders.mjs",
+    "capture": "node scripts/capture-projects.mjs && node scripts/make-placeholders.mjs && node scripts/make-og-images.mjs",
+    "og": "node scripts/make-og-images.mjs",
     "blur": "node scripts/make-placeholders.mjs",
     "videos:fetch": "node scripts/fetch-videos.mjs",
     "check": "node scripts/browser-check.mjs"

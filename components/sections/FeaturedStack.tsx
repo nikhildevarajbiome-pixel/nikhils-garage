@@ -131,6 +131,8 @@ export default function FeaturedStack({ projects }: { projects: Project[] }) {
 
   return (
     <div ref={rootRef} aria-label="Featured projects" role="region">
+      {/* Heading for screen readers and search engines, so the project titles (h3) sit under an h2. */}
+      <h2 className="sr-only">Featured projects</h2>
       {projects.map((project, index) => {
         const style = {
           backgroundColor: project.colors.background,

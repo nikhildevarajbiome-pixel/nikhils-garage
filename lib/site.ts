@@ -7,10 +7,14 @@ const WHATSAPP_NUMBER = "917760710682";
 const WHATSAPP_MESSAGE =
   "Hi Nikhil, I came across your portfolio and would like to discuss a website development project.";
 
+const PRODUCTION_URL = "https://nikhildevaraj.site";
+
 function resolveSiteUrl(): string {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL;
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const url = explicit || (vercel ? `https://${vercel}` : "http://localhost:3000");
+  // The live domain is fixed, so production builds (incl. Vercel previews) always point search
+  // engines at it, never at a *.vercel.app address.
+  const url =
+    explicit || (process.env.NODE_ENV === "production" ? PRODUCTION_URL : "http://localhost:3000");
   return url.replace(/\/+$/, "");
 }
 
@@ -23,9 +27,9 @@ export const siteConfig = {
   timeZone: "Asia/Kolkata",
   /** Canonical origin. Set NEXT_PUBLIC_SITE_URL once a domain is purchased. */
   url: resolveSiteUrl(),
-  title: "Nikhil Devaraj — Full-Stack Developer & Creative Web Designer",
+  title: "Nikhil Devaraj — Web Developer in Bengaluru | Websites & E-commerce",
   description:
-    "Independent full-stack web developer based in Bengaluru, creating premium business websites, e-commerce platforms and modern digital experiences.",
+    "Nikhil Devaraj is an independent full-stack web developer in Bengaluru, India, building premium business websites, e-commerce stores and redesigns that bring in enquiries.",
   hero: {
     headline: "Building digital experiences that make businesses stand out.",
     support: "Independent Full-Stack Developer & Digital Creator based in Bengaluru, India.",
