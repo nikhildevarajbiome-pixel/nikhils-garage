@@ -3,14 +3,11 @@
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { runMedia, whenIntroReady } from "@/lib/animation-utils";
-import { HANDOFF } from "@/lib/helmet-handoff";
 import { siteConfig } from "@/lib/site";
 import { buildContourSegments, CONTOUR_H, CONTOUR_W } from "@/lib/contours";
 
 const HELMET_SRC = "/hero/helmet.webp";
-const SKULL_SRC = "/hero/helmet-skull.webp";
 
 /** Draws the contour lines onto a canvas once (cover-fit), so moving them later is only a transform. */
 function paintContours(
@@ -201,6 +198,12 @@ export default function Hero() {
         "[data-colour-slice]",
         root,
       );
+      const colourTrigger = {
+        trigger: root,
+        start: "top top",
+        end: "+=65%",
+        scrub: c.reduce ? true : 0.6,
+      };
 
       // The automatic swipe loops while the page sits at the top; scrolling takes over, and it
       // starts again a moment after coming back to the top.
@@ -224,57 +227,18 @@ export default function Hero() {
 
       if (c.reduce) {
         gsap.set([portrait, intro], { autoAlpha: 1, y: 0, yPercent: 0 });
-        gsap.set(slices, { clipPath: "inset(0% 0% 0% 0%)" });
+        gsap.set(slices, { clipPath: "inset(0% 0% 0% 0%)", opacity: 0 });
+        gsap.to(slices, {
+          opacity: 1,
+          ease: "none",
+          scrollTrigger: colourTrigger,
+        });
         return () => window.removeEventListener("scroll", dismiss);
       }
 
-      // Two helmets: the hero holds still while the Venom helmet slides out and the skull helmet
-      // slides in (black and white), then the skull helmet colours in, slice by slice.
-      ScrollTrigger.create({
-        trigger: root,
-        start: "top top",
-        end: () => "+=" + Math.round(window.innerHeight * HANDOFF.pin),
-        pin: true,
-        refreshPriority: 10,
-        invalidateOnRefresh: true,
-      });
-      const view = root.querySelector<HTMLElement>(".hero-helmet-view");
-      const skullView = root.querySelector<HTMLElement>(".hero-skull-view");
-      const skullSlices = gsap.utils.toArray<HTMLElement>("[data-skull-slice]", root);
-      const at = (v: number) => () => Math.round(window.innerHeight * v);
-      if (view && skullView) {
-        gsap.set(skullView, { autoAlpha: 0 });
-        gsap
-          .timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: { start: at(HANDOFF.swapStart), end: at(HANDOFF.swapEnd), scrub: 0.5, invalidateOnRefresh: true },
-          })
-          .fromTo(view, { x: 0, rotate: 0 }, { x: () => window.innerWidth * 0.9, rotate: 38, ease: "power2.in", duration: 0.6 }, 0)
-          .fromTo(
-            skullView,
-            { x: () => -window.innerWidth * 0.9, rotate: -38, autoAlpha: 1 },
-            { x: 0, rotate: 0, ease: "power2.out", duration: 0.6 },
-            0.4,
-          );
-        const skullWipe = gsap.timeline({
-          defaults: { ease: "power2.inOut" },
-          scrollTrigger: { start: at(HANDOFF.colourStart), end: at(HANDOFF.colourEnd), scrub: 0.6, invalidateOnRefresh: true },
-        });
-        skullSlices.forEach((slice, i) => {
-          const fromLeft = i % 2 === 0;
-          skullWipe.fromTo(
-            slice,
-            { clipPath: fromLeft ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)" },
-            { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55 },
-            (i / SLICES) * 0.35 + JITTER[i % JITTER.length],
-          );
-        });
-      }
-
-      // Black and white -> colour, slice by slice, alternating sides. Plays by itself as soon as
-      // the helmet appears (half a second), not on scroll.
+      // Black and white -> colour, slice by slice, alternating sides.
       const wipe = gsap.timeline({
-        paused: true,
+        scrollTrigger: colourTrigger,
         defaults: { ease: "power2.inOut" },
       });
       Array.from({ length: SLICES }, (_, i) => {
@@ -297,11 +261,20 @@ export default function Hero() {
       const entrance = gsap
         .timeline({ paused: true, defaults: { ease: "expo.out" } })
         .to(portrait, { autoAlpha: 1, yPercent: 0, duration: 1.6 }, 0)
-        .to(intro, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.25)
-        .to(wipe, { progress: 1, duration: 0.5, ease: "none" }, 0.2);
-      // (The old colour "peek" loop is gone: the helmet is already in colour.)
+        .to(intro, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.25);
+      // Peek: colour swipes in by itself and back out, over and over, so visitors see there is
+      // something to scroll for.
       function startPeek() {
         introDone = true;
+        if (window.scrollY >= 8 || peek) return;
+        peek = gsap
+          .timeline({ repeat: -1, repeatDelay: 1.2 })
+          .to(wipe, { progress: 0.65, duration: 1.4, ease: "power2.inOut" })
+          .to(
+            wipe,
+            { progress: 0, duration: 1.2, ease: "power2.inOut" },
+            "+=0.5",
+          );
       }
       const fine = finePointer;
 
@@ -586,30 +559,6 @@ export default function Hero() {
               <div
                 key={`s${i}`}
                 data-swipe-slice={i}
-                className="hero-slice"
-                style={{ top: `${(i * 100) / SLICES}%`, height: `${SLICE_H}%` }}
-              >
-                <div
-                  className="hero-helmet-img"
-                  style={{
-                    top: `${(-((i * 100) / SLICES) / SLICE_H) * 100}%`,
-                    height: `${(100 * 100) / SLICE_H}%`,
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-          {/* second (skull) helmet: slides in as the Venom helmet slides out, then colours in */}
-          <div
-            className="hero-skull-view"
-            style={{ "--helmet": `url(${SKULL_SRC})` } as React.CSSProperties}
-            aria-hidden="true"
-          >
-            <div className="hero-helmet-img hero-bw" />
-            {Array.from({ length: SLICES }, (_, i) => (
-              <div
-                key={`k${i}`}
-                data-skull-slice={i}
                 className="hero-slice"
                 style={{ top: `${(i * 100) / SLICES}%`, height: `${SLICE_H}%` }}
               >
