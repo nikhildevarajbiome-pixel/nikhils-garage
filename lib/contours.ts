@@ -37,58 +37,73 @@ function makeField(seed: number) {
     noise(x, y) * 0.62 + noise(x * 2.1 + 17, y * 2.1 + 9) * 0.27 + noise(x * 4.3 + 41, y * 4.3 + 3) * 0.11;
 }
 
-export function buildContours(levels = 16, seed = 7): string[] {
+/**
+ * Line segments of all contour levels, as a flat array [x1, y1, x2, y2, ...] in a
+ * CONTOUR_W x CONTOUR_H space. Numbers only (no path strings to build and re-parse), so it is
+ * cheap to generate and to draw straight onto a canvas.
+ */
+export function buildContourSegments(levels = 16, seed = 7): Float32Array {
   const field = makeField(seed);
   const cols = 160;
   const rows = 100;
   const cw = CONTOUR_W / cols;
   const ch = CONTOUR_H / rows;
   const scale = 3.2 / cols;
-  const v = new Float32Array((cols + 1) * (rows + 1));
-  for (let j = 0; j <= rows; j++)
-    for (let i = 0; i <= cols; i++) v[j * (cols + 1) + i] = field(i * scale * 1.0, j * scale * 1.0);
-
+  const stride = cols + 1;
+  const v = new Float32Array(stride * (rows + 1));
   let min = Infinity;
   let max = -Infinity;
-  for (const x of v) {
-    min = Math.min(min, x);
-    max = Math.max(max, x);
-  }
+  for (let j = 0; j <= rows; j++)
+    for (let i = 0; i <= cols; i++) {
+      const x = field(i * scale, j * scale);
+      v[j * stride + i] = x;
+      if (x < min) min = x;
+      if (x > max) max = x;
+    }
 
-  const out: string[] = [];
+  let out = new Float32Array(1 << 16);
+  let n = 0;
+  const push = (x1: number, y1: number, x2: number, y2: number) => {
+    if (n + 4 > out.length) {
+      const grown = new Float32Array(out.length * 2);
+      grown.set(out);
+      out = grown;
+    }
+    out[n++] = x1;
+    out[n++] = y1;
+    out[n++] = x2;
+    out[n++] = y2;
+  };
+
   for (let l = 1; l <= levels; l++) {
     const t = min + ((max - min) * l) / (levels + 1);
-    const parts: string[] = [];
     for (let j = 0; j < rows; j++) {
       for (let i = 0; i < cols; i++) {
-        const a = v[j * (cols + 1) + i];
-        const b = v[j * (cols + 1) + i + 1];
-        const c = v[(j + 1) * (cols + 1) + i + 1];
-        const d = v[(j + 1) * (cols + 1) + i];
+        const a = v[j * stride + i];
+        const b = v[j * stride + i + 1];
+        const c = v[(j + 1) * stride + i + 1];
+        const d = v[(j + 1) * stride + i];
         const code = (a > t ? 8 : 0) | (b > t ? 4 : 0) | (c > t ? 2 : 0) | (d > t ? 1 : 0);
         if (code === 0 || code === 15) continue;
         const x = i * cw;
         const y = j * ch;
         // crossing points on each edge (top, right, bottom, left)
-        const T = () => [x + ((t - a) / (b - a)) * cw, y];
-        const R = () => [x + cw, y + ((t - b) / (c - b)) * ch];
-        const B = () => [x + ((t - d) / (c - d)) * cw, y + ch];
-        const L = () => [x, y + ((t - a) / (d - a)) * ch];
-        const seg = (p: number[], q: number[]) =>
-          parts.push(`M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}`);
+        const tx = x + ((t - a) / (b - a)) * cw;
+        const ry = y + ((t - b) / (c - b)) * ch;
+        const bx = x + ((t - d) / (c - d)) * cw;
+        const ly = y + ((t - a) / (d - a)) * ch;
         switch (code) {
-          case 1: case 14: seg(L(), B()); break;
-          case 2: case 13: seg(B(), R()); break;
-          case 3: case 12: seg(L(), R()); break;
-          case 4: case 11: seg(T(), R()); break;
-          case 6: case 9: seg(T(), B()); break;
-          case 7: case 8: seg(L(), T()); break;
-          case 5: seg(L(), T()); seg(B(), R()); break;
-          case 10: seg(T(), R()); seg(L(), B()); break;
+          case 1: case 14: push(x, ly, bx, y + ch); break;
+          case 2: case 13: push(bx, y + ch, x + cw, ry); break;
+          case 3: case 12: push(x, ly, x + cw, ry); break;
+          case 4: case 11: push(tx, y, x + cw, ry); break;
+          case 6: case 9: push(tx, y, bx, y + ch); break;
+          case 7: case 8: push(x, ly, tx, y); break;
+          case 5: push(x, ly, tx, y); push(bx, y + ch, x + cw, ry); break;
+          case 10: push(tx, y, x + cw, ry); push(x, ly, bx, y + ch); break;
         }
       }
     }
-    out.push(parts.join(""));
   }
-  return out;
+  return out.subarray(0, n);
 }

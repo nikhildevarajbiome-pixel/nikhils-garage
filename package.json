@@ -13,10 +13,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "placeholders": "node scripts/generate-placeholders.mjs",
     "capture": "node scripts/capture-projects.mjs && node scripts/make-placeholders.mjs",
     "blur": "node scripts/make-placeholders.mjs",
-    "videos:placeholders": "node scripts/generate-placeholder-videos.mjs",
     "videos:fetch": "node scripts/fetch-videos.mjs",
     "check": "node scripts/browser-check.mjs"
   },

@@ -347,37 +347,6 @@ html.has-cursor * {
   transform-origin: left;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Hero                                                               */
-/* ------------------------------------------------------------------ */
-.hairline {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--color-line);
-  overflow: hidden;
-}
-.hairline::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 22vh;
-  background: linear-gradient(to bottom, transparent, rgb(255 255 255 / 0.55), transparent);
-  animation: sweep 9s cubic-bezier(0.5, 0, 0.5, 1) infinite;
-  animation-delay: var(--sweep-delay, 0s);
-}
-@keyframes sweep {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(520%);
-  }
-}
-
 .pulse-dot {
   position: relative;
   display: inline-block;
@@ -402,31 +371,6 @@ html.has-cursor * {
   to {
     transform: scale(3.2);
     opacity: 0;
-  }
-}
-
-.scroll-cue {
-  position: relative;
-  display: block;
-  width: 1px;
-  height: 3.5rem;
-  background: var(--color-line);
-  overflow: hidden;
-}
-.scroll-cue::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 40%;
-  background: var(--color-paper);
-  animation: cue 2s cubic-bezier(0.6, 0, 0.3, 1) infinite;
-}
-@keyframes cue {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(250%);
   }
 }
 
@@ -520,8 +464,6 @@ html.has-cursor * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
-  .hairline::after,
-  .scroll-cue::after,
   .pulse-dot::after {
     animation: none;
   }
@@ -705,9 +647,13 @@ html.has-cursor * {
   aspect-ratio: 1200 / 1100;
   /* centred without `translate`, which the float/parallax uses */
   margin-left: calc(var(--hw) / -2);
+  /* in front of the name marquee, which passes behind it */
+  z-index: 3;
   perspective: 1200px;
   will-change: transform, translate;
   user-select: none;
+  /* horizontal finger swipes colour the helmet; vertical drags still scroll the page */
+  touch-action: pan-y;
 }
 @media (min-width: 640px) and (max-width: 1023px) {
   .hero-helmet { --hw: min(78vw, 56svh * 1.09); top: 14svh; }
@@ -721,7 +667,7 @@ html.has-cursor * {
   inset: -18% -22%;
   background:
     radial-gradient(closest-side at 50% 46%, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04) 55%, transparent 100%),
-    radial-gradient(40% 7% at 50% 92%, rgb(0 0 0 / 0.55), transparent 100%);
+    radial-gradient(40% 7% at 50% 92%, rgb(0 0 0 / 0.3), transparent 100%);
   pointer-events: none;
 }
 .hero-helmet-tilt {

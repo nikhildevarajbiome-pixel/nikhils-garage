@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
 
 // Static media that is not versioned: cache for a week, refresh quietly in the background after that.
 nextConfig.headers = async () =>
-  ["/videos/:path*", "/f1/:path*"].map((source) => ({
+  ["/videos/:path*", "/f1/:path*", "/hero/:path*"].map((source) => ({
     source,
     headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }],
   }));

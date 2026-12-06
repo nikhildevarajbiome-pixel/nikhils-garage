@@ -5,14 +5,14 @@ import { preload } from "react-dom";
 import gsap from "gsap";
 import { runMedia, whenIntroReady } from "@/lib/animation-utils";
 import { siteConfig } from "@/lib/site";
-import { buildContours, CONTOUR_H, CONTOUR_W } from "@/lib/contours";
+import { buildContourSegments, CONTOUR_H, CONTOUR_W } from "@/lib/contours";
 
 const HELMET_SRC = "/hero/helmet.webp";
 
 /** Draws the contour lines onto a canvas once (cover-fit), so moving them later is only a transform. */
 function paintContours(
   canvas: HTMLCanvasElement,
-  lines: Path2D[],
+  segments: Float32Array,
   stroke: string,
   width: number,
 ) {
@@ -36,7 +36,12 @@ function paintContours(
   ctx.strokeStyle = stroke;
   ctx.lineWidth = width / scale;
   ctx.lineCap = "round";
-  lines.forEach((l) => ctx.stroke(l));
+  ctx.beginPath();
+  for (let i = 0; i < segments.length; i += 4) {
+    ctx.moveTo(segments[i], segments[i + 1]);
+    ctx.lineTo(segments[i + 2], segments[i + 3]);
+  }
+  ctx.stroke();
 }
 
 /**
@@ -52,6 +57,7 @@ function paintContours(
  *  - Colour on scroll: the portrait starts black and white; scrolling wipes colour in through
  *    horizontal slices from alternating sides (staggered), and back out when scrolling up.
  *    With reduced motion it is a plain scroll-linked cross-fade.
+ *  - Swipe to colour: moving the mouse or a finger across the helmet colours the strips under it.
  *  - Hint: after the intro the colour swipes partway in by itself and back out, every few seconds,
  *    until the first scroll.
  *  - Background: topographic contour lines that drift slowly; on fine pointers they follow the
@@ -153,18 +159,26 @@ export default function Hero() {
     // Contour lines: generated on the client and painted once per size onto two canvases — a faint
     // one, and a bright one that only shows through a small spotlight that follows the cursor.
     // Moving either afterwards is a pure transform (no repaint), which keeps desktop at 60 fps.
-    const lines = buildContours().map((d) => new Path2D(d));
+    // Generated when the browser is idle, so it never delays the first paint of the page.
+    let segments: Float32Array | null = null;
     const finePointer = window.matchMedia(
       "(hover: hover) and (pointer: fine)",
     ).matches;
     const paint = () => {
       root.style.setProperty("--hero-w", `${root.clientWidth}px`);
       root.style.setProperty("--hero-h-px", `${root.clientHeight}px`);
-      paintContours(baseCanvas, lines, "rgba(255,255,255,0.075)", 1.1);
+      if (!segments) return;
+      paintContours(baseCanvas, segments, "rgba(255,255,255,0.075)", 1.1);
       if (finePointer)
-        paintContours(glowCanvas, lines, "rgba(255,255,255,0.42)", 1.1);
+        paintContours(glowCanvas, segments, "rgba(255,255,255,0.42)", 1.1);
     };
-    paint();
+    const generate = () => {
+      segments = buildContourSegments();
+      paint();
+    };
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(generate, { timeout: 1500 })
+      : window.setTimeout(generate, 300);
     const resizeObserver = new ResizeObserver(paint);
     resizeObserver.observe(root);
 
@@ -261,6 +275,82 @@ export default function Hero() {
       }
       const fine = finePointer;
 
+      // Swipe to colour: moving the mouse (or dragging a finger) across the helmet wipes colour in
+      // on the strips under the pointer, from the side the swipe came from; each strip slides back
+      // to black and white a moment after the swipe. Its own set of strips, so it never fights
+      // the scroll-linked wipe. The automatic loop pauses while someone is swiping.
+      const swipeSlices = gsap.utils.toArray<HTMLElement>(
+        "[data-swipe-slice]",
+        root,
+      );
+      const revealed: (1 | -1 | 0)[] = swipeSlices.map(() => 0);
+      const hideTimers: (gsap.core.Tween | null)[] = swipeSlices.map(
+        () => null,
+      );
+      const reveal = (i: number, dir: 1 | -1, delay: number) => {
+        const el = swipeSlices[i];
+        if (!el) return;
+        if (!revealed[i]) {
+          revealed[i] = dir;
+          gsap.fromTo(
+            el,
+            {
+              clipPath:
+                dir > 0 ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)",
+            },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              duration: 0.5,
+              delay,
+              ease: "power3.out",
+              overwrite: true,
+            },
+          );
+        }
+        hideTimers[i]?.kill();
+        hideTimers[i] = gsap.delayedCall(1.5 + delay, () => {
+          const d = revealed[i] || 1;
+          revealed[i] = 0;
+          gsap.to(el, {
+            clipPath: d > 0 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)",
+            duration: 0.7,
+            ease: "power2.inOut",
+            overwrite: true,
+          });
+        });
+      };
+      let lastPX: number | null = null;
+      const onSwipe = (e: PointerEvent) => {
+        const dx = lastPX === null ? 0 : e.clientX - lastPX;
+        lastPX = e.clientX;
+        if (Math.abs(dx) < 2) return;
+        const rect = tilt.getBoundingClientRect();
+        const row = Math.floor(((e.clientY - rect.top) / rect.height) * SLICES);
+        if (row < -1 || row > SLICES) return;
+        const dir: 1 | -1 = dx > 0 ? 1 : -1;
+        reveal(row, dir, 0);
+        reveal(row - 1, dir, 0.06);
+        reveal(row + 1, dir, 0.06);
+        // hold the automatic loop while the visitor is playing with it
+        if (peek) {
+          peek.kill();
+          peek = null;
+          if (window.scrollY < 8)
+            gsap.to(wipe, { progress: 0, duration: 0.5, ease: "power2.out" });
+        }
+        restart?.kill();
+        restart = gsap.delayedCall(3.5, () => {
+          restart = null;
+          startPeek();
+        });
+      };
+      const onLeave = () => {
+        lastPX = null;
+      };
+      portrait.addEventListener("pointermove", onSwipe, { passive: true });
+      portrait.addEventListener("pointerleave", onLeave);
+      portrait.addEventListener("pointerup", onLeave);
+
       const stopWaiting = whenIntroReady(() => {
         entrance.play();
         gsap.delayedCall(1.1, startPeek);
@@ -295,6 +385,27 @@ export default function Hero() {
       });
       observer.observe(root);
 
+      // Sizes the ticker needs, measured only when the layout changes — never inside the frame
+      // loop, where reading layout after the previous frame's style writes forces a synchronous
+      // reflow on every frame.
+      let heroH = 1;
+      let heroW = 1;
+      let heroTop = 0;
+      let half = 0;
+      let glowR = 0;
+      const measure = () => {
+        heroH = Math.max(1, root.offsetHeight);
+        heroW = root.offsetWidth;
+        heroTop = root.getBoundingClientRect().top + window.scrollY;
+        half = track.scrollWidth / 2;
+        glowR = glow.offsetWidth / 2;
+      };
+      measure();
+      const sizeObserver = new ResizeObserver(measure);
+      sizeObserver.observe(root);
+      sizeObserver.observe(track);
+      let globeFrame = 0;
+
       const tick = (_time: number, deltaTime: number) => {
         const y = window.scrollY;
         const dy = y - lastY;
@@ -308,7 +419,6 @@ export default function Hero() {
         }
         boost *= 0.92;
 
-        const half = track.scrollWidth / 2;
         x += dir * (0.045 + boost * 0.02) * dt * (window.innerWidth / 1000);
         if (half > 0) {
           if (x <= -half) x += half;
@@ -318,13 +428,14 @@ export default function Hero() {
 
         px += (mx - px) * 0.06;
         py += (my - py) * 0.06;
-        const leave = Math.min(1, y / Math.max(1, root.offsetHeight));
+        const leave = Math.min(1, y / heroH);
         const float = Math.sin(_time * 1.1) * 8;
         portrait.style.translate = `${(px * 18).toFixed(2)}px calc(${(leave * 12 + py * 6).toFixed(2)}% + ${float.toFixed(1)}px)`;
         tilt.style.transform = `rotateY(${(px * 16).toFixed(2)}deg) rotateX(${(-py * 8).toFixed(2)}deg)`;
 
         spin = (spin + dt * 0.00045) % (Math.PI * 2); // about one turn every 14 s
-        drawGlobe(paths, spin);
+        // the globe is small: 30 redraws a second look identical and halve its cost
+        if ((globeFrame = (globeFrame + 1) % 2) === 0) drawGlobe(paths, spin);
 
         // Contours: slow drift plus a little cursor parallax; the bright layer follows the cursor.
         drift += dt * 0.00012;
@@ -333,12 +444,9 @@ export default function Hero() {
         contours.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0) scale(1.08)`;
         if (fine) {
           // cursor position inside the (shifted, scaled) contour layer
-          const rect = root.getBoundingClientRect();
-          const w = rect.width;
-          const h = rect.height;
-          const lx = (gx - rect.left - w / 2 - cx) / 1.08 + w / 2;
-          const ly = (gy - rect.top - h / 2 - cy) / 1.08 + h / 2;
-          const r = glow.offsetWidth / 2;
+          const lx = (gx - heroW / 2 - cx) / 1.08 + heroW / 2;
+          const ly = (gy - (heroTop - y) - heroH / 2 - cy) / 1.08 + heroH / 2;
+          const r = glowR;
           glow.style.transform = `translate3d(${(lx - r).toFixed(1)}px,${(ly - r).toFixed(1)}px,0)`;
           glowCanvas.style.transform = `translate3d(${(r - lx).toFixed(1)}px,${(r - ly).toFixed(1)}px,0)`;
         }
@@ -350,9 +458,14 @@ export default function Hero() {
         gsap.killTweensOf(startPeek);
         peek?.kill();
         restart?.kill();
+        hideTimers.forEach((t) => t?.kill());
+        portrait.removeEventListener("pointermove", onSwipe);
+        portrait.removeEventListener("pointerleave", onLeave);
+        portrait.removeEventListener("pointerup", onLeave);
         window.removeEventListener("scroll", dismiss);
         gsap.ticker.remove(tick);
         observer.disconnect();
+        sizeObserver.disconnect();
         window.removeEventListener("pointermove", onPointer);
         track.style.transform = "";
         portrait.style.translate = "";
@@ -364,6 +477,8 @@ export default function Hero() {
     return () => {
       cleanupMedia();
       resizeObserver.disconnect();
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
       paths.forEach((p) => p.remove());
     };
   }, []);
@@ -421,11 +536,28 @@ export default function Hero() {
                 />
               </div>
             ))}
+            {/* swipe-to-colour strips (pointer / finger), above the scroll strips */}
+            {Array.from({ length: SLICES }, (_, i) => (
+              <div
+                key={`s${i}`}
+                data-swipe-slice={i}
+                className="hero-slice"
+                style={{ top: `${(i * 100) / SLICES}%`, height: `${SLICE_H}%` }}
+              >
+                <div
+                  className="hero-helmet-img"
+                  style={{
+                    top: `${(-((i * 100) / SLICES) / SLICE_H) * 100}%`,
+                    height: `${(100 * 100) / SLICE_H}%`,
+                  }}
+                />
+              </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Giant name marquee, in front of the helmet */}
+      {/* Giant name marquee, passing behind the helmet */}
       <div className="hero-marquee" aria-hidden="true">
         <div ref={trackRef} className="hero-marquee-track">
           <span>{name}</span>

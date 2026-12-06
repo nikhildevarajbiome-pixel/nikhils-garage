@@ -62,13 +62,24 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
           return Math.max(0, lastPanel.offsetLeft + lastPanel.offsetWidth + gutter - document.documentElement.clientWidth);
         };
 
+        // Card centres and the viewport width, measured on refresh/resize only (reading layout on
+        // every scroll frame forced a reflow each time).
+        let centres: number[] = [];
+        let viewW = 0;
+        const measure = () => {
+          viewW = document.documentElement.clientWidth;
+          centres = panels.map((panel) => panel.offsetLeft + panel.offsetWidth / 2);
+        };
+        measure();
+        ScrollTrigger.addEventListener("refresh", measure);
+
         const updateCounter = () => {
           const x = Number(gsap.getProperty(track, "x")) || 0;
-          const center = -x + document.documentElement.clientWidth / 2;
+          const center = -x + viewW / 2;
           let best = 0;
           let bestDistance = Infinity;
-          panels.forEach((panel, i) => {
-            const d = Math.abs(panel.offsetLeft + panel.offsetWidth / 2 - center);
+          centres.forEach((c, i) => {
+            const d = Math.abs(c - center);
             if (d < bestDistance) {
               bestDistance = d;
               best = i;
@@ -134,6 +145,7 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
         panels.forEach((panel) => observer.observe(panel));
 
         return () => {
+          ScrollTrigger.removeEventListener("refresh", measure);
           observer.disconnect();
           window.clearTimeout(timer);
           scroller.style.overflowX = "";
@@ -141,14 +153,24 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
       }
 
       // Touch layout: update progress + counter from native horizontal scrolling.
+      let max = 0;
+      let half = 0;
+      let centres: number[] = [];
+      const measure = () => {
+        max = scroller.scrollWidth - scroller.clientWidth;
+        half = scroller.clientWidth / 2;
+        centres = panels.map((panel) => panel.offsetLeft + panel.offsetWidth / 2);
+      };
+      measure();
+      const sizeObserver = new ResizeObserver(measure);
+      sizeObserver.observe(scroller);
       const onScroll = () => {
-        const max = scroller.scrollWidth - scroller.clientWidth;
         gsap.set(bar, { scaleX: max > 0 ? scroller.scrollLeft / max : 0 });
-        const center = scroller.scrollLeft + scroller.clientWidth / 2;
+        const center = scroller.scrollLeft + half;
         let best = 0;
         let bestDistance = Infinity;
-        panels.forEach((panel, i) => {
-          const d = Math.abs(panel.offsetLeft + panel.offsetWidth / 2 - center);
+        centres.forEach((c, i) => {
+          const d = Math.abs(c - center);
           if (d < bestDistance) {
             bestDistance = d;
             best = i;
@@ -158,7 +180,10 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
       };
       scroller.addEventListener("scroll", onScroll, { passive: true });
       onScroll();
-      return () => scroller.removeEventListener("scroll", onScroll);
+      return () => {
+        sizeObserver.disconnect();
+        scroller.removeEventListener("scroll", onScroll);
+      };
     });
   }, []);
 
