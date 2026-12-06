@@ -165,6 +165,7 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
                   shot={project.screens.desktopHero}
                   domain={project.domain}
                   sizes="(min-width: 1024px) 54vw, 84vw"
+                  eager
                 />
               </TransitionLink>
 
