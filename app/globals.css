@@ -705,7 +705,8 @@ html.has-cursor * {
   --mq-tail: calc(var(--mq) * 0.24);
   position: absolute;
   inset-inline: 0;
-  top: 54svh;
+  /* phones: the name runs above the head */
+  top: 15svh;
   z-index: 2;
   overflow: hidden;
   pointer-events: none;

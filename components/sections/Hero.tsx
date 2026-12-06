@@ -7,7 +7,7 @@ import { runMedia, whenIntroReady } from "@/lib/animation-utils";
 import { siteConfig } from "@/lib/site";
 import { buildContourSegments, CONTOUR_H, CONTOUR_W } from "@/lib/contours";
 
-const HELMET_SRC = "/hero/nikhil-portrait.webp";
+const HELMET_SRC = "/hero/nikhil-portrait-v2.webp";
 
 /** Draws the contour lines onto a canvas once (cover-fit), so moving them later is only a transform. */
 function paintContours(
@@ -58,9 +58,8 @@ function paintContours(
  *    horizontal slices from alternating sides (staggered), and back out when scrolling up.
  *    With reduced motion it is a plain scroll-linked cross-fade.
  *  - Name: a lime-green fill sweeps across it left to right every few seconds, then back to white.
- *  - Swipe to colour: moving the mouse or a finger across the helmet colours the strips under it.
- *  - Hint: after the intro the colour swipes partway in by itself and back out, every few seconds,
- *    until the first scroll.
+ *  - Colour: once the photo has assembled, colour wipes in by itself (or at once on the first
+ *    scroll) and stays; swiping across the photo before that colours the strips under it.
  *  - Background: topographic contour lines that drift slowly; on fine pointers they follow the
  *    cursor a little and brighten around it.
  */
@@ -198,49 +197,30 @@ export default function Hero() {
         "[data-colour-slice]",
         root,
       );
-      const colourTrigger = {
-        trigger: root,
-        start: "top top",
-        end: "+=65%",
-        scrub: c.reduce ? true : 0.6,
-      };
-
-      // The automatic swipe loops while the page sits at the top; scrolling takes over, and it
-      // starts again a moment after coming back to the top.
-      let peek: gsap.core.Timeline | null = null;
-      let introDone = false;
-      let restart: gsap.core.Tween | null = null;
-      const dismiss = () => {
-        if (window.scrollY >= 8) {
-          restart?.kill();
-          restart = null;
-          peek?.kill();
-          peek = null;
-        } else if (introDone && !peek && !restart) {
-          restart = gsap.delayedCall(1.2, () => {
-            restart = null;
-            startPeek();
-          });
-        }
-      };
-      window.addEventListener("scroll", dismiss, { passive: true });
-
       if (c.reduce) {
         gsap.set([portrait, intro], { autoAlpha: 1, y: 0, yPercent: 0 });
-        gsap.set(slices, { clipPath: "inset(0% 0% 0% 0%)", opacity: 0 });
-        gsap.to(slices, {
-          opacity: 1,
-          ease: "none",
-          scrollTrigger: colourTrigger,
-        });
-        return () => window.removeEventListener("scroll", dismiss);
+        gsap.set(slices, { clipPath: "inset(0% 0% 0% 0%)" });
+        return;
       }
 
-      // Black and white -> colour, slice by slice, alternating sides.
+      // Black and white -> colour, slice by slice, alternating sides. Plays once and stays in
+      // colour: by itself shortly after the photo has assembled, or straight away on the first
+      // scroll, whichever comes first. It never goes back to black and white.
       const wipe = gsap.timeline({
-        scrollTrigger: colourTrigger,
+        paused: true,
         defaults: { ease: "power2.inOut" },
       });
+      let filled = false;
+      let introDone = false;
+      const fill = (duration: number) => {
+        if (filled) return;
+        filled = true;
+        gsap.to(wipe, { progress: 1, duration, ease: "power2.inOut" });
+      };
+      const dismiss = () => {
+        if (introDone && window.scrollY >= 8) fill(0.9);
+      };
+      window.addEventListener("scroll", dismiss, { passive: true });
       Array.from({ length: SLICES }, (_, i) => {
         const fromLeft = i % 2 === 0;
         wipe.fromTo(
@@ -295,30 +275,17 @@ export default function Hero() {
       // something to scroll for.
       function startPeek() {
         introDone = true;
-        if (window.scrollY >= 8 || peek) return;
-        peek = gsap
-          .timeline({ repeat: -1, repeatDelay: 1.2 })
-          .to(wipe, { progress: 0.65, duration: 1.4, ease: "power2.inOut" })
-          .to(
-            wipe,
-            { progress: 0, duration: 1.2, ease: "power2.inOut" },
-            "+=0.5",
-          );
+        fill(1.4);
       }
       const fine = finePointer;
 
-      // Swipe to colour: moving the mouse (or dragging a finger) across the helmet wipes colour in
-      // on the strips under the pointer, from the side the swipe came from; each strip slides back
-      // to black and white a moment after the swipe. Its own set of strips, so it never fights
-      // the scroll-linked wipe. The automatic loop pauses while someone is swiping.
+      // Swipe to colour: moving the mouse (or dragging a finger) across the photo wipes colour in
+      // on the strips under the pointer, from the side the swipe came from, and it stays.
       const swipeSlices = gsap.utils.toArray<HTMLElement>(
         "[data-swipe-slice]",
         root,
       );
       const revealed: (1 | -1 | 0)[] = swipeSlices.map(() => 0);
-      const hideTimers: (gsap.core.Tween | null)[] = swipeSlices.map(
-        () => null,
-      );
       const reveal = (i: number, dir: 1 | -1, delay: number) => {
         const el = swipeSlices[i];
         if (!el) return;
@@ -339,17 +306,6 @@ export default function Hero() {
             },
           );
         }
-        hideTimers[i]?.kill();
-        hideTimers[i] = gsap.delayedCall(1.5 + delay, () => {
-          const d = revealed[i] || 1;
-          revealed[i] = 0;
-          gsap.to(el, {
-            clipPath: d > 0 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)",
-            duration: 0.7,
-            ease: "power2.inOut",
-            overwrite: true,
-          });
-        });
       };
       let lastPX: number | null = null;
       const onSwipe = (e: PointerEvent) => {
@@ -364,17 +320,6 @@ export default function Hero() {
         reveal(row - 1, dir, 0.06);
         reveal(row + 1, dir, 0.06);
         // hold the automatic loop while the visitor is playing with it
-        if (peek) {
-          peek.kill();
-          peek = null;
-          if (window.scrollY < 8)
-            gsap.to(wipe, { progress: 0, duration: 0.5, ease: "power2.out" });
-        }
-        restart?.kill();
-        restart = gsap.delayedCall(3.5, () => {
-          restart = null;
-          startPeek();
-        });
       };
       const onLeave = () => {
         lastPX = null;
@@ -502,9 +447,6 @@ export default function Hero() {
       return () => {
         stopWaiting();
         gsap.killTweensOf(startPeek);
-        peek?.kill();
-        restart?.kill();
-        hideTimers.forEach((t) => t?.kill());
         portrait.removeEventListener("pointermove", onSwipe);
         portrait.removeEventListener("pointerleave", onLeave);
         portrait.removeEventListener("pointerup", onLeave);
