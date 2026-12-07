@@ -132,7 +132,7 @@ const structuredData = {
       "@id": `${siteConfig.url}/#business`,
       name: `${siteConfig.name} — Web Development`,
       url: siteConfig.url,
-      image: `${siteConfig.url}/icons/helmet-512.png`,
+      image: `${siteConfig.url}/icons/app-512.png`,
       description: siteConfig.description,
       email: siteConfig.contact.email,
       telephone: siteConfig.contact.phone,
