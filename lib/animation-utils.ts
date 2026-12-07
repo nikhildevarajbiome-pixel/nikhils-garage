@@ -105,6 +105,20 @@ export function scrollToTarget(
   options: { immediate?: boolean; offset?: number; duration?: number } = {},
 ): void {
   if (lenisInstance) {
+    if (options.immediate) {
+      // Sync Lenis to the real page first. Its remembered position can go stale (e.g. after iOS
+      // touch momentum or an interrupted smooth scroll); scrollTo() then sees "already there" and
+      // does nothing, so a new page opened at the old scroll position (often the footer).
+      // Re-measure too: after a route change Lenis can still hold the previous page's height and
+      // would clamp the jump to it (a section link from a short page stopped half-way).
+      lenisInstance.resize();
+      lenisInstance.reset();
+      if (typeof target === "number") {
+        window.scrollTo(0, target + (options.offset ?? 0));
+        lenisInstance.reset();
+        return;
+      }
+    }
     lenisInstance.scrollTo(target, options);
     return;
   }
