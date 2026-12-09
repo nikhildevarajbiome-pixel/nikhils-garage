@@ -138,7 +138,10 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
             },
           },
         });
-        timeline.to(track, { x: () => -distance(), duration: 1 }).to({}, { duration: HOLD });
+        // fromTo: the start is always card 01. A plain .to() re-read the strip's current x on every refresh, so
+        // a refresh mid-gallery (e.g. returning from a project) made that the new "start" and the strip sat
+        // on card 02 while the counter said 01.
+        timeline.fromTo(track, { x: 0 }, { x: () => -distance(), duration: 1 }).to({}, { duration: HOLD });
 
         panels.forEach((panel) => {
           const img = panel.querySelector("[data-parallax]");
