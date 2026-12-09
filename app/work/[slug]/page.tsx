@@ -98,7 +98,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
     <article style={theme}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       {/* 1 — Cinematic introduction */}
-      <header className="relative flex min-h-svh flex-col justify-end overflow-hidden px-gutter pb-12 pt-40 lg:pb-16">
+      <header className="relative flex flex-col overflow-hidden px-gutter pb-12 pt-32 lg:min-h-svh lg:justify-end lg:pb-16 lg:pt-40">
         <ProjectVideo video={project.video} tint={project.colors.background} tintOpacity={0.7} />
         <div className="relative z-10 mb-10 flex items-center justify-between gap-6">
           <TransitionLink href="/#work" className="line-link eyebrow opacity-70">
