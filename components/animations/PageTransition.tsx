@@ -44,17 +44,50 @@ function freezeScroll(): () => void {
   };
 }
 
-/** Jump to the very top, now and on each frame for `ms`, so late layout shifts can't push the page down. */
-function holdAtTop(ms: number): Promise<void> {
+/** Jump to `y`, now and on each frame for `ms`, so late layout shifts can't move the page off it. */
+function holdAt(y: number, ms: number): Promise<void> {
   return new Promise((resolve) => {
     const end = performance.now() + ms;
     const step = () => {
-      if (window.scrollY !== 0) scrollToTarget(0, { immediate: true });
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (Math.abs(window.scrollY - Math.min(y, max)) > 1) scrollToTarget(y, { immediate: true });
       if (performance.now() < end) requestAnimationFrame(step);
       else resolve();
     };
     step();
   });
+}
+
+/* Where the home page was when a project was opened, so coming back lands on the same card. */
+const RETURN_KEY = "nd-return-y";
+
+function saveReturnPosition(): void {
+  try {
+    sessionStorage.setItem(RETURN_KEY, String(Math.round(window.scrollY)));
+  } catch {}
+}
+
+function takeReturnPosition(): number | null {
+  try {
+    const raw = sessionStorage.getItem(RETURN_KEY);
+    sessionStorage.removeItem(RETURN_KEY);
+    return raw === null ? null : Number(raw);
+  } catch {
+    return null;
+  }
+}
+
+/** Back to the saved spot on the home page, once its pinned sections have been measured. */
+async function restoreReturnPosition(y: number): Promise<void> {
+  await nextFrame();
+  ScrollTrigger.refresh();
+  await holdAt(y, 400);
+  // Fonts and images arriving change the page height; measure the pinned gallery again once they
+  // have, then settle back on the same spot so the same card shows.
+  await document.fonts?.ready;
+  ScrollTrigger.refresh();
+  await holdAt(y, 300);
+  ScrollTrigger.update();
 }
 
 /**
@@ -85,6 +118,13 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       return;
     }
     registerGsap();
+    // Browser back from a project page: return to where that project was opened.
+    const saved = pathname === "/" ? takeReturnPosition() : null;
+    if (saved !== null) {
+      scrollToTarget(0, { immediate: true });
+      void restoreReturnPosition(saved);
+      return;
+    }
     scrollToTarget(0, { immediate: true });
     requestAnimationFrame(() => ScrollTrigger.refresh());
   }, [pathname]);
@@ -100,6 +140,13 @@ export default function PageTransition({ children }: { children: ReactNode }) {
         else scrollToTarget(0);
         return;
       }
+
+      const from = window.location.pathname;
+      if (from === "/" && url.pathname.startsWith("/work/")) saveReturnPosition();
+      // "All work" (or the menu's Work link) from a project page returns to the card you came from.
+      // Any other way home just clears the saved spot.
+      const saved = url.pathname === "/" ? takeReturnPosition() : null;
+      const returnY = from.startsWith("/work/") && url.hash === "#work" ? saved : null;
 
       const curtain = curtainRef.current;
       if (!curtain || busy.current || window.matchMedia(MQ.reduce).matches) {
@@ -131,11 +178,14 @@ export default function PageTransition({ children }: { children: ReactNode }) {
         scrollToTarget(0, { immediate: true });
         await nextFrame();
         ScrollTrigger.refresh();
-        if (url.hash) {
+        if (returnY !== null) {
+          unfreeze();
+          await restoreReturnPosition(returnY);
+        } else if (url.hash) {
           unfreeze();
           scrollToTarget(url.hash, { immediate: true });
         } else {
-          await holdAtTop(250);
+          await holdAt(0, 250);
           unfreeze();
           scrollToTarget(0, { immediate: true });
         }

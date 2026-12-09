@@ -71,7 +71,12 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
           centres = panels.map((panel) => panel.offsetLeft + panel.offsetWidth / 2);
         };
         measure();
-        ScrollTrigger.addEventListener("refresh", measure);
+        // After a re-measure (e.g. coming back to the page mid-gallery) the counter must match the strip.
+        const remeasure = () => {
+          measure();
+          updateCounter();
+        };
+        ScrollTrigger.addEventListener("refresh", remeasure);
 
         const updateCounter = () => {
           const x = Number(gsap.getProperty(track, "x")) || 0;
@@ -173,7 +178,7 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
         panels.forEach((panel) => observer.observe(panel));
 
         return () => {
-          ScrollTrigger.removeEventListener("refresh", measure);
+          ScrollTrigger.removeEventListener("refresh", remeasure);
           window.removeEventListener("resize", onResize);
           window.clearTimeout(heightTimer);
           observer.disconnect();
