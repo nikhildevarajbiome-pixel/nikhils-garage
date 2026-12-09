@@ -81,14 +81,19 @@ function takeReturnPosition(): number | null {
 async function restoreReturnPosition(y: number): Promise<void> {
   await nextFrame();
   ScrollTrigger.refresh();
-  await holdAt(y, 400);
-  // Fonts and images arriving change the page height; measure the pinned gallery again once they
-  // have, then settle back on the same spot so the same card shows.
-  await document.fonts?.ready;
-  ScrollTrigger.refresh();
-  await holdAt(y, 300);
+  await holdAt(y, 120);
+  // Fonts arriving late change the page height: only then measure the pinned gallery again.
+  if (document.fonts && document.fonts.status !== "loaded") {
+    await document.fonts.ready;
+    ScrollTrigger.refresh();
+    await holdAt(y, 120);
+  }
   ScrollTrigger.update();
 }
+
+/* Curtain timings (seconds). Kept short so moving between pages feels quick. */
+const RISE = 0.55;
+const LIFT = 0.6;
 
 /**
  * Curved curtain page transitions. The curtain rises over the current page, the route
@@ -121,8 +126,27 @@ export default function PageTransition({ children }: { children: ReactNode }) {
     // Browser back from a project page: return to where that project was opened.
     const saved = pathname === "/" ? takeReturnPosition() : null;
     if (saved !== null) {
+      // Cover the page while it jumps to the saved spot, so the top of the page never flashes first.
+      const curtain = curtainRef.current;
+      const covered = !!curtain && !busy.current && !window.matchMedia(MQ.reduce).matches;
+      if (curtain && covered) {
+        busy.current = true;
+        gsap.killTweensOf(curtain);
+        gsap.set(curtain, { visibility: "visible", y: 0 });
+      }
       scrollToTarget(0, { immediate: true });
-      void restoreReturnPosition(saved);
+      void restoreReturnPosition(saved).then(() => {
+        if (!curtain || !covered) return;
+        gsap.to(curtain, {
+          y: "-116vh",
+          duration: LIFT,
+          ease: "power4.inOut",
+          onComplete: () => {
+            gsap.set(curtain, { visibility: "hidden" });
+            busy.current = false;
+          },
+        });
+      });
       return;
     }
     scrollToTarget(0, { immediate: true });
@@ -168,7 +192,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       void (async () => {
         gsap.set(curtain, { visibility: "visible", y: "116vh" });
         await new Promise<void>((done) =>
-          gsap.to(curtain, { y: 0, duration: 0.75, ease: "power4.inOut", onComplete: done }),
+          gsap.to(curtain, { y: 0, duration: RISE, ease: "power4.inOut", onComplete: done }),
         );
 
         router.push(target, { scroll: false });
@@ -185,7 +209,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
           unfreeze();
           scrollToTarget(url.hash, { immediate: true });
         } else {
-          await holdAt(0, 250);
+          await holdAt(0, 150);
           unfreeze();
           scrollToTarget(0, { immediate: true });
         }
@@ -194,8 +218,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
         await new Promise<void>((done) =>
           gsap.to(curtain, {
             y: "-116vh",
-            duration: 0.85,
-            delay: 0.1,
+            duration: LIFT,
             ease: "power4.inOut",
             onComplete: done,
           }),
