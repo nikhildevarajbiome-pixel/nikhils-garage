@@ -411,8 +411,6 @@ const records: ProjectRecord[] = [
     typeface: "serif",
     featured: false,
     order: 10,
-    // Appears only as the last card of the project gallery, not in the featured stack or directory.
-    galleryOnly: true,
     screensVersion: 2,
     status: "live",
   },
