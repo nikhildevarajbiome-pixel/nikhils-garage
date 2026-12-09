@@ -283,6 +283,103 @@ const records: ProjectRecord[] = [
     status: "live",
   },
   {
+    id: "seema-corporate",
+    videoQuery: "electronics showroom retail store",
+    slug: "seema-corporate",
+    name: "Seema Enterprises Corporate",
+    url: "https://www.seementerprise.com",
+    industry: "Electronics Retail",
+    type: "Corporate business website",
+    summary:
+      "The corporate website for a Bengaluru multi-brand electronics and mobile retailer, presenting the company, its leadership, the brands it carries and its network of stores.",
+    overview:
+      "Alongside its online store, Seema Enterprises needed a corporate home for the company itself. The site introduces the business and its leadership, shows the brands it carries across phones, audio, computing and TVs, lists its Bengaluru showrooms and links through to the e-store for live stock and pricing.",
+    designApproach:
+      "A clean corporate layout leads with trust — genuine products, GST invoicing and store pickups — and keeps the two main paths clear: visit a showroom, or shop online.",
+    features: [
+      "Company and leadership profile",
+      "Brands by category",
+      "Store locator for Bengaluru showrooms",
+      "Showroom video stories",
+      "Link-through to the online store",
+      "Contact and customer care details",
+      "Responsive corporate design",
+    ],
+    // Live check of https://www.seementerprise.com: About, Leadership, Brands, Products, Our Stores (12), Contact,
+    // video stories, "Shop Online" links. Reviews section is a placeholder, so not claimed.
+    unverifiedFeatures: [],
+    technologies: [],
+    colors: { background: "#0E1426", foreground: "#F2F4FA", accent: "#5B7CFF" },
+    typeface: "sans",
+    featured: false,
+    order: 7,
+    status: "live",
+  },
+  {
+    id: "ds-car-spa",
+    videoQuery: "car wash foam detailing",
+    slug: "ds-car-spa",
+    name: "DS Car Spa",
+    url: "https://ds-car-spa.vercel.app",
+    industry: "Automotive",
+    type: "Car wash and detailing website",
+    summary:
+      "A premium car wash and detailing website with a service showcase, packages, a gallery and WhatsApp appointment booking.",
+    overview:
+      "DS Car Spa is a car washing and detailing studio in Kamakshipalya, Bengaluru. The website lays out its services — auto detailing, automatic washing, polishing, waxing, window and interior cleaning — alongside packages and a gallery, with appointments booked on WhatsApp.",
+    designApproach:
+      "A deep navy, showroom-style presentation lets the finish of the cars speak, with a Book Appointment call to action always within reach.",
+    features: [
+      "Premium hero section",
+      "Service showcase",
+      "Service packages",
+      "Gallery",
+      "WhatsApp appointment booking",
+      "Responsive design",
+    ],
+    unverifiedFeatures: [],
+    technologies: [],
+    // site theme-colour #07101F.
+    colors: { background: "#07101F", foreground: "#F2F5FA", accent: "#E0393E" },
+    typeface: "sans",
+    featured: false,
+    order: 8,
+    status: "live",
+  },
+  {
+    id: "fabwoven",
+    videoQuery: "woven fabric textile weaving handmade",
+    slug: "fabwoven",
+    name: "Fabwoven",
+    url: "https://fab-woven-website-project.vercel.app",
+    industry: "Fashion & Accessories",
+    type: "Upcycled accessories brand website",
+    summary:
+      "A brand website for upcycled woven accessories — handbags, gifting bags, bottle carriers, organizers, slings and pouches — with collections, the material story and enquiries for individuals and corporate gifting.",
+    overview:
+      "Fabwoven turns material that would be thrown away into woven accessories made to be carried, gifted and kept. The website introduces the brand, presents six product categories and a featured collection, explains how the pieces are made and takes enquiries from individuals, corporate gifting and bulk buyers.",
+    designApproach:
+      "An editorial layout in deep green with generous type and space gives the brand a calm, considered feel that suits its upcycling story.",
+    features: [
+      "Brand story",
+      "Featured collection",
+      "Six product categories",
+      "Innovation and material story",
+      "Sustainability section",
+      "Enquiry form for individuals, corporate gifting and bulk orders",
+      "Responsive design",
+    ],
+    // Live site still carries placeholder copy and products (marked for "Phase 2"), hence in-progress.
+    unverifiedFeatures: [],
+    technologies: [],
+    // site theme-colour #1e3b2f.
+    colors: { background: "#F3EEE3", foreground: "#1E3B2F", accent: "#5E8B4E" },
+    typeface: "sans",
+    featured: false,
+    order: 9,
+    status: "in-progress",
+  },
+  {
     id: "yoga-sattva",
     videoQuery: "yoga meditation sunrise stretching studio",
     slug: "yoga-sattva",
@@ -313,7 +410,7 @@ const records: ProjectRecord[] = [
     colors: { background: "#D9E2D0", foreground: "#1D2B22", accent: "#5F8A5E" },
     typeface: "serif",
     featured: false,
-    order: 7,
+    order: 10,
     // Appears only as the last card of the project gallery, not in the featured stack or directory.
     galleryOnly: true,
     screensVersion: 2,
