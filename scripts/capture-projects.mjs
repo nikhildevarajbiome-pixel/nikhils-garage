@@ -38,6 +38,11 @@ const HERO_SECTION = {
   "beauty-trendz": "#stylists",
 };
 
+// Sites with a one-off intro/loader: mark it as already seen so the capture shows the page itself.
+const SESSION_STORAGE = {
+  sadharma: { "sd-intro": "1" },
+};
+
 async function scrollToSection(page, selector) {
   if (!selector) return;
   await page.evaluate((sel) => {
@@ -117,6 +122,12 @@ async function capture(browser, project, kind) {
     hasTouch: isMobile,
     reducedMotion: "no-preference",
   });
+  const storage = SESSION_STORAGE[project.slug];
+  if (storage) {
+    await context.addInitScript((entries) => {
+      for (const [key, value] of Object.entries(entries)) sessionStorage.setItem(key, value);
+    }, storage);
+  }
   const page = await context.newPage();
   page.__url = project.url;
   const outDir = path.join(root, "public", "screens", project.slug);
