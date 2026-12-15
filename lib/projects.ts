@@ -68,12 +68,15 @@ export interface Project {
   featured: boolean;
   /** Shown only in the horizontal project gallery (still has its own case-study page). */
   galleryOnly: boolean;
+  /** Left out of the horizontal gallery (e.g. already shown first in the featured stack). */
+  hideInGallery: boolean;
   order: number;
   status: ProjectStatus;
 }
 
-type ProjectRecord = Omit<Project, "screens" | "domain" | "video" | "galleryOnly"> & {
+type ProjectRecord = Omit<Project, "screens" | "domain" | "video" | "galleryOnly" | "hideInGallery"> & {
   galleryOnly?: boolean;
+  hideInGallery?: boolean;
   featureShots?: number;
   videoQuery: string;
   /** Set to true to keep a project in the data but leave it off the site. */
@@ -87,12 +90,47 @@ type ProjectRecord = Omit<Project, "screens" | "domain" | "video" | "galleryOnly
 
 const records: ProjectRecord[] = [
   {
+    id: "sadharma",
+    videoQuery: "software developers coding office technology",
+    slug: "sadharma",
+    name: "Sadharma",
+    url: "https://www.sadharma.site",
+    industry: "Software & Digital Products",
+    type: "Digital studio website",
+    summary:
+      "The website for Sadharma, a Bengaluru digital product design and software engineering company, presenting its four disciplines, twelve services, live work and interactive product concepts.",
+    overview:
+      "Sadharma designs and builds the websites, stores, apps and business systems that companies run on. Its website introduces the studio, sets out twelve services across Digital Experiences, Business Engineering, Intelligent Technology and Design & Growth, shows live client work, and demonstrates app, CRM and ERP concepts before inviting visitors to start a project.",
+    designApproach:
+      "A clean, editorial layout with a cinematic intro and scroll-driven reveals gives the studio the feel of a design house, while clear paths to the work, the services and \"Start a Project\" keep it practical.",
+    features: [
+      "Cinematic intro and hero",
+      "Four disciplines, twelve services",
+      "Live project showcase",
+      "Interactive app, CRM and ERP concepts",
+      "Industries and about pages",
+      "WhatsApp, call and email contact",
+      "Responsive design",
+    ],
+    // Live check of https://www.sadharma.site: intro animation, capabilities (4 disciplines / 12 services),
+    // live Seema Enterprises showcase, "Concept · Demonstration" mobile app and CRM/ERP mock-ups, WhatsApp/Call/Email.
+    unverifiedFeatures: [],
+    technologies: [],
+    colors: { background: "#0B0A24", foreground: "#F4F4FA", accent: "#7B6CFF" },
+    typeface: "sans",
+    featured: false,
+    order: 0,
+    status: "live",
+  },
+  {
     id: "seema-enterprises",
     videoQuery: "electronics store shopping technology gadgets",
     slug: "seema-enterprises",
     name: "Seema Enterprises",
     url: "https://seemaenterpries.com",
     screensVersion: 2,
+    // Already leads the featured stack, so it is not repeated at the start of the gallery.
+    hideInGallery: true,
     industry: "Electronics & E-commerce",
     type: "Full-stack e-commerce platform",
     summary:
@@ -471,9 +509,10 @@ function hostname(url: string): string {
 export const projects: Project[] = records
   .filter((record) => !record.hidden)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  .map(({ featureShots = 3, videoQuery, hidden, screensVersion = 1, galleryOnly = false, ...record }) => ({
+  .map(({ featureShots = 3, videoQuery, hidden, screensVersion = 1, galleryOnly = false, hideInGallery = false, ...record }) => ({
     ...record,
     galleryOnly,
+    hideInGallery,
     domain: hostname(record.url),
     screens: buildScreens(record.slug, record.name, featureShots, screensVersion),
     video: buildVideo(record.slug, videoQuery),
@@ -486,6 +525,11 @@ export function getProjects(): Project[] {
 
 export function getFeaturedProjects(): Project[] {
   return projects.filter((p) => p.featured && !p.galleryOnly);
+}
+
+/** Projects shown in the horizontal gallery. */
+export function getGalleryProjects(): Project[] {
+  return projects.filter((p) => !p.hideInGallery);
 }
 
 /** Projects listed in the "All work" directory (everything except gallery-only projects). */

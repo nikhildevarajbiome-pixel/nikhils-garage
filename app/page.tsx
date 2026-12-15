@@ -7,10 +7,9 @@ import Intro from "@/components/sections/Intro";
 import ProjectDirectory from "@/components/sections/ProjectDirectory";
 import Services from "@/components/sections/Services";
 import TechStack from "@/components/sections/TechStack";
-import { getDirectoryProjects, getFeaturedProjects, getProjects } from "@/lib/projects";
+import { getDirectoryProjects, getFeaturedProjects, getGalleryProjects } from "@/lib/projects";
 
 export default function HomePage() {
-  const all = getProjects();
   const featured = getFeaturedProjects();
 
   return (
@@ -19,7 +18,7 @@ export default function HomePage() {
       <Intro />
       <div id="work" className="relative">
         <FeaturedStack projects={featured} />
-        <HorizontalGallery projects={all} />
+        <HorizontalGallery projects={getGalleryProjects()} />
         <ProjectDirectory projects={getDirectoryProjects()} />
       </div>
       <About />
