@@ -36,6 +36,8 @@ const VIDEO_FRAME = {
 // Sites whose top-of-page hero is not representative: take the hero shots at this section instead.
 const HERO_SECTION = {
   "beauty-trendz": "#stylists",
+  // Hero is a moving press video (always soft); the services grid is crisp and colourful.
+  "printline-systems": "section.svc-ov",
 };
 
 // Sites with a one-off intro/loader: mark it as already seen so the capture shows the page itself.
@@ -120,7 +122,9 @@ async function capture(browser, project, kind) {
   const viewport = isMobile ? MOBILE : DESKTOP;
   const context = await browser.newContext({
     viewport,
-    deviceScaleFactor: isMobile ? 2 : 1,
+    // Desktop is rendered at 2x too: the hero is kept at 2880px wide (crisp on scaled screens),
+    // full-page and feature shots are downsized to 1440px to keep file sizes in check.
+    deviceScaleFactor: 2,
     isMobile,
     hasTouch: isMobile,
     reducedMotion: "no-preference",
@@ -141,7 +145,7 @@ async function capture(browser, project, kind) {
   page.__url = project.url;
   const outDir = path.join(root, "public", "screens", project.slug);
   await mkdir(outDir, { recursive: true });
-  const outWidth = viewport.width * (isMobile ? 2 : 1);
+  const outWidth = viewport.width * 2;
   const results = {};
 
   try {
@@ -150,7 +154,8 @@ async function capture(browser, project, kind) {
     const cap = isMobile ? MAX_MOBILE_HEIGHT : MAX_DESKTOP_HEIGHT;
 
     const save = async (name, buffer) => {
-      const webp = await toWebp(buffer, outWidth);
+      const width = isMobile || name === `${kind}-hero` ? outWidth : viewport.width;
+      const webp = await toWebp(buffer, width);
       await writeFile(path.join(outDir, `${name}.webp`), webp);
       const meta = await sharp(webp).metadata();
       results[name] = `${meta.width}x${meta.height} (${Math.round(webp.length / 1024)} KB)`;

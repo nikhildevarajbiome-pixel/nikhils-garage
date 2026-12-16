@@ -95,6 +95,7 @@ const records: ProjectRecord[] = [
     slug: "sadharma",
     name: "Sadharma",
     url: "https://www.sadharma.site",
+    screensVersion: 2,
     industry: "Software & Digital Products",
     type: "Digital studio website",
     summary:
@@ -128,6 +129,7 @@ const records: ProjectRecord[] = [
     slug: "printline-systems",
     name: "Printline Systems",
     url: "https://www.printlinesystems.com",
+    screensVersion: 2,
     industry: "Printing & Publishing",
     type: "Print house website",
     summary:
@@ -163,7 +165,7 @@ const records: ProjectRecord[] = [
     slug: "seema-enterprises",
     name: "Seema Enterprises",
     url: "https://seemaenterpries.com",
-    screensVersion: 2,
+    screensVersion: 3,
     // Already leads the featured stack, so it is not repeated at the start of the gallery.
     hideInGallery: true,
     industry: "Electronics & E-commerce",
@@ -200,7 +202,7 @@ const records: ProjectRecord[] = [
     slug: "beauty-trendz",
     name: "Beauty Trendz",
     url: "https://beautytrendz.in",
-    screensVersion: 3,
+    screensVersion: 4,
     // Already shown in the featured stack, so it is not repeated in the gallery.
     hideInGallery: true,
     industry: "Beauty & Wellness",
@@ -236,7 +238,7 @@ const records: ProjectRecord[] = [
     slug: "krishna-vaibhav",
     name: "Shri Krishna Vaibhav",
     url: "https://krishnavaibhav.food",
-    screensVersion: 2,
+    screensVersion: 3,
     industry: "Restaurant & Hospitality",
     type: "Restaurant and party hall website",
     summary:
@@ -268,6 +270,7 @@ const records: ProjectRecord[] = [
     slug: "sdm-car-care",
     name: "SDM Car Care",
     url: "https://sdmcarcare.site",
+    screensVersion: 2,
     industry: "Automotive",
     type: "Premium car detailing website",
     summary:
@@ -300,6 +303,7 @@ const records: ProjectRecord[] = [
     slug: "kn-construction",
     name: "KN Construction",
     url: "https://knconstruction.site",
+    screensVersion: 2,
     industry: "Construction & Real Estate",
     type: "Corporate business website",
     summary:
@@ -332,6 +336,7 @@ const records: ProjectRecord[] = [
     slug: "brindavana",
     name: "Brindavana",
     url: "https://brindavana.food",
+    screensVersion: 2,
     industry: "Restaurant & Hospitality",
     type: "Restaurant and party hall website",
     summary:
@@ -363,6 +368,7 @@ const records: ProjectRecord[] = [
     slug: "seema-corporate",
     name: "Seema Enterprises Corporate",
     url: "https://www.seementerprise.com",
+    screensVersion: 2,
     industry: "Electronics Retail",
     type: "Corporate business website",
     summary:
@@ -396,6 +402,7 @@ const records: ProjectRecord[] = [
     slug: "ds-car-spa",
     name: "DS Car Spa",
     url: "https://ds-car-spa.vercel.app",
+    screensVersion: 2,
     industry: "Automotive",
     type: "Car wash and detailing website",
     summary:
@@ -427,6 +434,7 @@ const records: ProjectRecord[] = [
     slug: "fabwoven",
     name: "Fabwoven",
     url: "https://fab-woven-website-project.vercel.app",
+    screensVersion: 2,
     industry: "Fashion & Accessories",
     type: "Upcycled accessories brand website",
     summary:
@@ -486,7 +494,7 @@ const records: ProjectRecord[] = [
     typeface: "serif",
     featured: false,
     order: 10,
-    screensVersion: 2,
+    screensVersion: 3,
     status: "live",
   },
 ];
@@ -498,8 +506,9 @@ function buildScreens(slug: string, name: string, featureShots: number, version:
     desktopHero: {
       src: `${base}/desktop-hero.webp${v}`,
       alt: `${name} website — desktop screenshot`,
-      width: 1440,
-      height: 900,
+      // Captured at 2x so it stays sharp on high-density and scaled (125%/150%) screens.
+      width: 2880,
+      height: 1800,
     },
     mobileHero: {
       src: `${base}/mobile-hero.webp${v}`,

@@ -62,6 +62,7 @@ export function BrowserFrame({
                     alt={shot.alt}
                     fill
                     sizes={sizes}
+                    quality={90}
                     loading={eager ? "eager" : undefined}
                     {...blurProps(shot.src)}
                     className="object-cover object-top"
@@ -116,6 +117,7 @@ export function PhoneFrame({ shot, sizes = "(min-width: 1024px) 14vw, 40vw", cla
                     alt={shot.alt}
                     fill
                     sizes={sizes}
+                    quality={90}
                     loading={eager ? "eager" : undefined}
                     {...blurProps(shot.src)}
                     className="object-cover object-top"
