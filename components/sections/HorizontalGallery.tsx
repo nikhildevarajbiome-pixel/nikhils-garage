@@ -146,12 +146,13 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
         panels.forEach((panel) => {
           const img = panel.querySelector("[data-parallax]");
           if (!img) return;
-          gsap.set(img, { scale: 1.2 });
+          // Kept small: a bigger zoom upscaled the screenshot (soft text) and cropped its left/right edges.
+          gsap.set(img, { scale: 1.06 });
           gsap.fromTo(
             img,
-            { xPercent: -7 },
+            { xPercent: -2.5 },
             {
-              xPercent: 7,
+              xPercent: 2.5,
               ease: "none",
               scrollTrigger: {
                 trigger: panel,
@@ -261,7 +262,7 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
                 <BrowserFrame
                   shot={project.screens.desktopHero}
                   domain={project.domain}
-                  sizes="(min-width: 1024px) 54vw, 84vw"
+                  sizes="(min-width: 1024px) 58vw, 90vw"
                   eager
                 />
               </TransitionLink>
