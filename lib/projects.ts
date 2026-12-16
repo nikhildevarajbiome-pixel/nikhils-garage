@@ -123,6 +123,41 @@ const records: ProjectRecord[] = [
     status: "live",
   },
   {
+    id: "printline-systems",
+    videoQuery: "offset printing press paper print shop",
+    slug: "printline-systems",
+    name: "Printline Systems",
+    url: "https://www.printlinesystems.com",
+    industry: "Printing & Publishing",
+    type: "Print house website",
+    summary:
+      "The website for Printline Systems, a Bengaluru print house since 2012, with a CMYK plate-registration intro, seventeen services in six categories, its offset press, selected printed work and quote enquiries.",
+    overview:
+      "Printline Systems is a print house in Prakashnagar, Bengaluru, established in 2012. Its website introduces the press floor and its Komori Lithrone 426 four-colour offset press, sets out seventeen services from business cards and brochures to books, packaging and finishing, shows printed work for well-known clients, and turns visits into quote requests by phone, email or WhatsApp.",
+    designApproach:
+      "A print-inspired design built on paper tones and the four process colours: a cyan, magenta, yellow and black registration intro, crisp editorial type and numbered sections make the site feel like a well-made printed piece.",
+    features: [
+      "CMYK plate-registration intro",
+      "Seventeen services in six categories",
+      "Infrastructure and offset press showcase",
+      "Selected printed work",
+      "Client wall",
+      "Quote enquiries by phone, email and WhatsApp",
+      "Responsive design",
+    ],
+    // Live check of https://www.printlinesystems.com: skippable CMYK intro, 17 services / 6 categories, Komori Lithrone 426
+    // infrastructure, selected work (Malabar Gold, Mercedes-Benz, Toyota, Gardler), clients, Get a quote, tel/mailto/WhatsApp.
+    unverifiedFeatures: [],
+    technologies: [],
+    // site theme-colour #101010; paper #F4F2EB; process magenta #EC008C.
+    colors: { background: "#101010", foreground: "#F4F2EB", accent: "#EC008C" },
+    typeface: "sans",
+    featured: false,
+    // Sits right after Sadharma, ahead of the featured projects.
+    order: 0.5,
+    status: "live",
+  },
+  {
     id: "seema-enterprises",
     videoQuery: "electronics store shopping technology gadgets",
     slug: "seema-enterprises",
@@ -166,6 +201,8 @@ const records: ProjectRecord[] = [
     name: "Beauty Trendz",
     url: "https://beautytrendz.in",
     screensVersion: 3,
+    // Already shown in the featured stack, so it is not repeated in the gallery.
+    hideInGallery: true,
     industry: "Beauty & Wellness",
     type: "Premium salon website",
     summary:

@@ -42,6 +42,9 @@ const HERO_SECTION = {
 const SESSION_STORAGE = {
   sadharma: { "sd-intro": "1" },
 };
+const LOCAL_STORAGE = {
+  "printline-systems": { "printline-intro-seen": "1" },
+};
 
 async function scrollToSection(page, selector) {
   if (!selector) return;
@@ -127,6 +130,12 @@ async function capture(browser, project, kind) {
     await context.addInitScript((entries) => {
       for (const [key, value] of Object.entries(entries)) sessionStorage.setItem(key, value);
     }, storage);
+  }
+  const local = LOCAL_STORAGE[project.slug];
+  if (local) {
+    await context.addInitScript((entries) => {
+      for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value);
+    }, local);
   }
   const page = await context.newPage();
   page.__url = project.url;
