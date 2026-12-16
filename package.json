@@ -17,6 +17,7 @@
     "og": "node scripts/make-og-images.mjs",
     "blur": "node scripts/make-placeholders.mjs",
     "videos:fetch": "node scripts/fetch-videos.mjs",
+    "videos:backdrop": "node scripts/make-backdrop-videos.mjs",
     "check": "node scripts/browser-check.mjs"
   },
   "dependencies": {
