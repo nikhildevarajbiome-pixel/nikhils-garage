@@ -180,11 +180,13 @@ export default function FeaturedStack({ projects }: { projects: Project[] }) {
                   </p>
                   <div data-fade className="mt-2 flex flex-wrap gap-3">
                     <MagneticButton href={project.url} style={buttonStyle}>
-                      Visit Live Website <ArrowUpRight size={16} aria-hidden="true" />
+                      {project.linkLabel} <ArrowUpRight size={16} aria-hidden="true" />
                     </MagneticButton>
-                    <MagneticButton href={`/work/${project.slug}`} style={buttonStyle}>
-                      View Case Study
-                    </MagneticButton>
+                    {project.featuredOnly ? null : (
+                      <MagneticButton href={`/work/${project.slug}`} style={buttonStyle}>
+                        View Case Study
+                      </MagneticButton>
+                    )}
                   </div>
                 </div>
 

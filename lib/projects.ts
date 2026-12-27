@@ -70,13 +70,21 @@ export interface Project {
   galleryOnly: boolean;
   /** Left out of the horizontal gallery (e.g. already shown first in the featured stack). */
   hideInGallery: boolean;
+  /** Shown only in the featured stack: no case-study page, gallery card or directory row. */
+  featuredOnly: boolean;
+  /** Label for the live-site button in the featured stack. */
+  linkLabel: string;
   order: number;
   status: ProjectStatus;
 }
 
-type ProjectRecord = Omit<Project, "screens" | "domain" | "video" | "galleryOnly" | "hideInGallery"> & {
+type ProjectRecord = Omit<Project, "screens" | "domain" | "video" | "galleryOnly" | "hideInGallery" | "featuredOnly" | "linkLabel"> & {
   galleryOnly?: boolean;
   hideInGallery?: boolean;
+  featuredOnly?: boolean;
+  linkLabel?: string;
+  /** Text for the browser frame's address bar, when it should not be the URL's hostname. */
+  displayDomain?: string;
   featureShots?: number;
   videoQuery: string;
   /** Set to true to keep a project in the data but leave it off the site. */
@@ -233,6 +241,32 @@ const records: ProjectRecord[] = [
     status: "live",
   },
   {
+    // Featured slot 03 only: opens the live tour, no case-study page.
+    id: "virtual-tour",
+    videoQuery: "aerial city apartment buildings",
+    slug: "virtual-tour",
+    name: "3D Virtual Tour",
+    url: "https://madan-3d-virtual-tour.netlify.app",
+    displayDomain: "3D Virtual Tour",
+    featuredOnly: true,
+    linkLabel: "Open Virtual Tour",
+    industry: "Real Estate",
+    type: "Property virtual tour",
+    summary:
+      "A virtual tour of an apartment project, with 360° drone views, floor plans and the view from each floor group.",
+    overview:
+      "An interactive tour of an apartment project. Visitors look around the site from drone height, pick a floor group and tap a unit on the floor plan to see its view.",
+    designApproach: "The view fills the screen, with floors, units and viewpoints one tap away.",
+    features: ["360° drone views", "Floor plans with tappable units", "View from each floor group"],
+    unverifiedFeatures: [],
+    technologies: [],
+    colors: { background: "#15232B", foreground: "#F1EEE4", accent: "#E5BD55" },
+    typeface: "sans",
+    featured: true,
+    order: 3,
+    status: "live",
+  },
+  {
     id: "krishna-vaibhav",
     videoQuery: "indian restaurant kitchen food serving",
     slug: "krishna-vaibhav",
@@ -260,7 +294,7 @@ const records: ProjectRecord[] = [
     // site theme-colour #202A25 (dark green-charcoal) used as the base.
     colors: { background: "#1B2B22", foreground: "#F3EBD3", accent: "#D4AF37" },
     typeface: "serif",
-    featured: true,
+    featured: false,
     order: 3,
     status: "live",
   },
@@ -555,18 +589,21 @@ function hostname(url: string): string {
 export const projects: Project[] = records
   .filter((record) => !record.hidden)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  .map(({ featureShots = 3, videoQuery, hidden, screensVersion = 1, galleryOnly = false, hideInGallery = false, ...record }) => ({
+  .map(({ featureShots = 3, videoQuery, hidden, screensVersion = 1, galleryOnly = false, hideInGallery = false, featuredOnly = false, linkLabel = "Visit Live Website", displayDomain, ...record }) => ({
     ...record,
     galleryOnly,
     hideInGallery,
-    domain: hostname(record.url),
+    featuredOnly,
+    linkLabel,
+    domain: displayDomain ?? hostname(record.url),
     screens: buildScreens(record.slug, record.name, featureShots, screensVersion),
     video: buildVideo(record.slug, videoQuery),
   }))
   .sort((a, b) => a.order - b.order);
 
+/** Every project with its own case-study page. */
 export function getProjects(): Project[] {
-  return projects;
+  return projects.filter((p) => !p.featuredOnly);
 }
 
 export function getFeaturedProjects(): Project[] {
@@ -575,21 +612,22 @@ export function getFeaturedProjects(): Project[] {
 
 /** Projects shown in the horizontal gallery. */
 export function getGalleryProjects(): Project[] {
-  return projects.filter((p) => !p.hideInGallery);
+  return getProjects().filter((p) => !p.hideInGallery);
 }
 
 /** Projects listed in the "All work" directory (everything except gallery-only projects). */
 export function getDirectoryProjects(): Project[] {
-  return projects.filter((p) => !p.galleryOnly);
+  return getProjects().filter((p) => !p.galleryOnly);
 }
 
 export function getProject(slug: string): Project | undefined {
-  return projects.find((p) => p.slug === slug);
+  return getProjects().find((p) => p.slug === slug);
 }
 
 export function getNextProject(slug: string): Project {
-  const index = projects.findIndex((p) => p.slug === slug);
-  return projects[(index + 1) % projects.length];
+  const all = getProjects();
+  const index = all.findIndex((p) => p.slug === slug);
+  return all[(index + 1) % all.length];
 }
 
 export function formatIndex(n: number): string {

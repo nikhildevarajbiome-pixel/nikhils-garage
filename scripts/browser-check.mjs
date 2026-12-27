@@ -17,7 +17,7 @@ import { projects } from "../lib/projects.ts";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const base = (process.env.BASE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 const widths = [1920, 1440, 1280, 1024, 768, 430, 390, 375, 320];
-const routes = ["/", ...projects.map((p) => `/work/${p.slug}`)];
+const routes = ["/", ...projects.filter((p) => !p.featuredOnly).map((p) => `/work/${p.slug}`)];
 
 const issues = [];
 const note = (route, width, message) => issues.push({ route, width, message });

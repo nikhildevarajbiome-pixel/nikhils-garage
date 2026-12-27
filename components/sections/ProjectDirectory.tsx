@@ -8,6 +8,7 @@ import { blurProps } from "@/lib/blur";
 import Reveal from "@/components/animations/Reveal";
 import SplitText from "@/components/animations/SplitText";
 import TransitionLink from "@/components/ui/TransitionLink";
+import { useNearViewport } from "@/lib/use-near-viewport";
 import { MQ, registerGsap } from "@/lib/animation-utils";
 import { formatIndex } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
@@ -21,6 +22,8 @@ import type { Project } from "@/lib/projects";
 export default function ProjectDirectory({ projects }: { projects: Project[] }) {
   const rootRef = useRef<HTMLElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  // Hover previews are only downloaded where the hover effect exists, and only near the list.
+  const loadPreviews = useNearViewport(rootRef, "1600px", MQ.followPreview);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -176,15 +179,18 @@ export default function ProjectDirectory({ projects }: { projects: Project[] }) 
       >
         {projects.map((project) => (
           <div key={project.id} data-slide className="absolute inset-0">
-            <Image
-              src={project.screens.desktopHero.src}
-              alt=""
-              fill
-              sizes="28rem"
-              loading="eager"
-              fetchPriority="low"
-              className="object-cover object-top"
-            />
+            {loadPreviews ? (
+              <Image
+                src={project.screens.desktopHero.src}
+                alt=""
+                fill
+                sizes="28vw"
+                quality={90}
+                loading="eager"
+                fetchPriority="low"
+                className="object-cover object-top"
+              />
+            ) : null}
           </div>
         ))}
       </div>

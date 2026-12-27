@@ -18,7 +18,7 @@ import { projects } from "../lib/projects.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const only = process.argv.slice(2).filter((a) => !a.startsWith("-"));
-const targets = only.length ? projects.filter((p) => only.includes(p.slug)) : projects;
+const targets = only.length ? projects.filter((p) => only.includes(p.slug)) : projects.filter((p) => !p.featuredOnly);
 
 const DESKTOP = { width: 1440, height: 900 };
 const MOBILE = { width: 390, height: 844 };
