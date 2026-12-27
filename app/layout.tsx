@@ -1,12 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Inter_Tight,
-  Instrument_Serif,
-  Noto_Sans_Devanagari,
-  Noto_Sans_Kannada,
-  Noto_Sans_Telugu,
-  Noto_Sans_Tamil,
-} from "next/font/google";
+import { Inter_Tight, Instrument_Serif } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Loader from "@/components/animations/Loader";
 import Cursor from "@/components/animations/Cursor";
@@ -31,31 +25,38 @@ const serif = Instrument_Serif({
   display: "swap",
 });
 
-/* Self-hosted regional faces for the opening greetings, so Hindi, Kannada, Telugu and Tamil
-   render identically on iPhone, Android and desktop without relying on system fonts. */
-const devanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
+/* Noto Sans regional faces for the opening greetings, so Hindi, Kannada, Telugu and Tamil render
+   identically on iPhone, Android and desktop. Each file holds only the letters of its greeting
+   (1-4 KB instead of 15-53 KB): after changing a greeting in Loader.tsx, rebuild its file from
+   the full Noto Sans font (weight 500) with
+   pyftsubset font.woff2 --text="<greeting>" --layout-features='*' --flavor=woff2. */
+const devanagari = localFont({
+  src: "./fonts/greeting-devanagari.woff2",
   weight: "500",
   variable: "--font-noto-devanagari",
   display: "swap",
+  adjustFontFallback: false,
 });
-const kannada = Noto_Sans_Kannada({
-  subsets: ["kannada"],
+const kannada = localFont({
+  src: "./fonts/greeting-kannada.woff2",
   weight: "500",
   variable: "--font-noto-kannada",
   display: "swap",
+  adjustFontFallback: false,
 });
-const telugu = Noto_Sans_Telugu({
-  subsets: ["telugu"],
+const telugu = localFont({
+  src: "./fonts/greeting-telugu.woff2",
   weight: "500",
   variable: "--font-noto-telugu",
   display: "swap",
+  adjustFontFallback: false,
 });
-const tamil = Noto_Sans_Tamil({
-  subsets: ["tamil"],
+const tamil = localFont({
+  src: "./fonts/greeting-tamil.woff2",
   weight: "500",
   variable: "--font-noto-tamil",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {

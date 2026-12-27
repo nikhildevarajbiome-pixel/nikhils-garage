@@ -8,6 +8,7 @@ import SplitText from "@/components/animations/SplitText";
 import MagneticButton from "@/components/ui/MagneticButton";
 import TransitionLink from "@/components/ui/TransitionLink";
 import { BrowserFrame } from "@/components/projects/DeviceFrames";
+import { useNearViewport } from "@/lib/use-near-viewport";
 import { runMedia } from "@/lib/animation-utils";
 import { formatIndex } from "@/lib/projects";
 import type { Project } from "@/lib/projects";
@@ -24,6 +25,8 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
   const trackRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
+  // All cards load together shortly before the gallery arrives (not on page load), so none pop in sideways.
+  const near = useNearViewport(rootRef, "1600px");
 
   useEffect(() => {
     const root = rootRef.current;
@@ -263,7 +266,7 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
                   shot={project.screens.desktopHero}
                   domain={project.domain}
                   sizes="(min-width: 1024px) 58vw, 90vw"
-                  eager
+                  eager={near}
                 />
               </TransitionLink>
 

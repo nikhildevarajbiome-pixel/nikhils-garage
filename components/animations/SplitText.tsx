@@ -44,8 +44,9 @@ export default function SplitText({
       if (c.reduce) return;
 
       const inners = root.querySelectorAll<HTMLElement>(".split-inner");
+      // y: 0 clears any pixel offset GSAP reads back from an earlier run; without it the words stay masked.
       // Italic words have a deeper mask (room for their tails), so start them lower to stay hidden.
-      gsap.set(inners, { yPercent: (_: number, el: HTMLElement) => (el.classList.contains("italic") ? 145 : 115) });
+      gsap.set(inners, { y: 0, yPercent: (_: number, el: HTMLElement) => (el.classList.contains("italic") ? 145 : 115) });
 
       const vars: gsap.TweenVars = {
         yPercent: 0,
