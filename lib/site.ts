@@ -57,6 +57,7 @@ export const siteConfig = {
   previewsAreIllustrative: false,
   nav: [
     { label: "Work", href: "/#work", id: "work" },
+    { label: "Real Estate", href: "/#real-estate", id: "real-estate" },
     { label: "About", href: "/#about", id: "about" },
     { label: "Services", href: "/#services", id: "services" },
     { label: "Contact", href: "/#contact", id: "contact" },

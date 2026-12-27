@@ -72,11 +72,16 @@ export default function Navigation() {
     );
     if (targets.length === 0) return;
 
+    // Real Estate sits inside Work, so two sections can be in view: the later one in the menu wins.
+    const inView = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setSectionActive(entry.target.id);
+          if (entry.isIntersecting) inView.add(entry.target.id);
+          else inView.delete(entry.target.id);
         });
+        const current = SECTION_IDS.filter((id) => inView.has(id)).pop();
+        if (current) setSectionActive(current);
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
@@ -294,7 +299,7 @@ export default function Navigation() {
                   <TransitionLink
                     href={item.href}
                     onClick={close}
-                    className="group flex items-baseline gap-5 py-1 text-[clamp(2.5rem,min(10vw,9.5svh),7rem)] font-medium leading-[1] tracking-[-0.045em] transition-colors hover:text-accent"
+                    className="group flex items-baseline gap-5 py-1 text-[clamp(2.5rem,min(10vw,8svh),7rem)] font-medium leading-[1] tracking-[-0.045em] transition-colors hover:text-accent"
                     aria-current={active === item.id && item.id !== "" ? "true" : undefined}
                   >
                     <span className="eyebrow w-8 translate-y-[-0.3em] text-mute tabular-nums">

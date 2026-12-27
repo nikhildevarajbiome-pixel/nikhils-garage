@@ -5,6 +5,7 @@ import Hero from "@/components/sections/Hero";
 import HorizontalGallery from "@/components/sections/HorizontalGallery";
 import Intro from "@/components/sections/Intro";
 import ProjectDirectory from "@/components/sections/ProjectDirectory";
+import RealEstate from "@/components/sections/RealEstate";
 import Services from "@/components/sections/Services";
 import TechStack from "@/components/sections/TechStack";
 import { getDirectoryProjects, getFeaturedProjects, getGalleryProjects } from "@/lib/projects";
@@ -19,6 +20,7 @@ export default function HomePage() {
       <div id="work" className="relative">
         <FeaturedStack projects={featured} />
         <HorizontalGallery projects={getGalleryProjects()} />
+        <RealEstate />
         <ProjectDirectory projects={getDirectoryProjects()} />
       </div>
       <About />
