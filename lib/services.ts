@@ -24,4 +24,8 @@ export const SERVICES = [
     title: "Website Maintenance & Support",
     description: "Website updates, improvements and ongoing technical support.",
   },
+  {
+    title: "3D Virtual Tours",
+    description: "Interactive tours, aerial views and 3D master plans for real estate projects.",
+  },
 ];

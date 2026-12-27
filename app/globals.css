@@ -393,6 +393,24 @@ html.has-cursor * {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Featured projects: each panel holds still while the next covers it */
+/*  Native sticky, not a scripted pin, so it stays locked to the       */
+/*  finger on tablets. The slot is twice the panel height, overlapped. */
+/* ------------------------------------------------------------------ */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .panel-slot {
+    --panel-h: max(100svh, 640px);
+    margin-bottom: calc(var(--panel-h) * -1);
+  }
+  /* a real block, not padding: sticky can only travel inside the slot's content box */
+  .panel-slot::after {
+    content: "";
+    display: block;
+    height: var(--panel-h);
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /*  Technology marquee                                                 */
 /* ------------------------------------------------------------------ */
 .marquee {
@@ -539,10 +557,6 @@ html.has-cursor * {
 
 .f1-track {
   --car-w: clamp(220px, 34vw, 460px);
-  --car-x: -100%;
-  --spin: 0deg;
-  --spin-0: 0deg;
-  --spin-1: 0deg;
   height: calc(var(--car-w) / 4 + 2.5rem);
 }
 
@@ -568,7 +582,7 @@ html.has-cursor * {
   left: 0;
   bottom: calc(1rem - 2px);
   width: var(--car-w);
-  transform: translate3d(var(--car-x), 0, 0);
+  transform: translate3d(-100%, 0, 0);
   will-change: transform;
 }
 
@@ -578,12 +592,13 @@ html.has-cursor * {
   bottom: 0;
   display: block;
   width: 100%;
-  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.55));
 }
 .f1-car-body > img:first-child {
   display: block;
   width: 100%;
   height: auto;
+  /* on the still body only: around the spinning wheels it had to be redrawn every frame */
+  filter: drop-shadow(0 10px 12px rgb(0 0 0 / 0.55));
   user-select: none;
 }
 
@@ -591,7 +606,7 @@ html.has-cursor * {
   position: absolute;
   height: auto;
   aspect-ratio: 1;
-  transform: translate(-50%, -50%) rotate(var(--spin));
+  transform: translate(-50%, -50%) rotate(0deg);
   will-change: transform;
   user-select: none;
 }
@@ -634,8 +649,8 @@ html.has-cursor * {
 }
 
 /* Reduced motion: park the car in the middle */
-.f1-track[data-parked="true"] {
-  --car-x: calc((100vw - var(--car-w)) / 2);
+.f1-track[data-parked="true"] .f1-car {
+  transform: translate3d(calc((100vw - var(--car-w)) / 2), 0, 0);
 }
 
 /* ==========================================================================

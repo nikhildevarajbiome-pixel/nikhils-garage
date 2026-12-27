@@ -37,7 +37,7 @@ export default function ScrollReveal({ children, className, parallax = 6 }: Scro
             trigger: root,
             start: "top 92%",
             end: c.desktop ? "top 35%" : "top 55%",
-            scrub: c.desktop ? 0.6 : true,
+            scrub: true,
           },
         })
         .fromTo(a, { yPercent: 100 }, { yPercent: 0, ease: "none" }, 0)
