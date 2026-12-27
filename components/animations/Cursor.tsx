@@ -8,7 +8,7 @@ type CursorState = "default" | "link" | "view";
 
 /**
  * Custom cursor. Fine pointers only — disabled on touch devices and for reduced motion.
- * Elements opt in with data-cursor="view"; links and buttons get a larger ring automatically.
+ * Elements opt in with data-cursor="view"; data-cursor="small" keeps the dot small over short labels; links and buttons get a larger ring automatically.
  */
 export default function Cursor() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -69,6 +69,7 @@ export default function Cursor() {
         const el = e.target as Element | null;
         if (!el || !el.closest) return;
         if (el.closest("[data-cursor='view']")) apply("view");
+        else if (el.closest("[data-cursor='small']")) apply("default");
         else if (el.closest("a, button, [role='button'], summary")) apply("link");
         else apply("default");
       };
