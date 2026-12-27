@@ -42,7 +42,7 @@ export default function FullPagePreview({ shot, domain, device }: FullPagePrevie
             trigger: root,
             start: "top 75%",
             end: "bottom 25%",
-            scrub: 0.4,
+            scrub: true,
             invalidateOnRefresh: true,
           },
         },

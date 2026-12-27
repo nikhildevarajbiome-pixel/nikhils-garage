@@ -21,6 +21,7 @@ import type { Project } from "@/lib/projects";
  */
 export default function HorizontalGallery({ projects }: { projects: Project[] }) {
   const rootRef = useRef<HTMLElement>(null);
+  const runwayRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
@@ -30,11 +31,12 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
 
   useEffect(() => {
     const root = rootRef.current;
+    const runway = runwayRef.current;
     const scroller = scrollerRef.current;
     const track = trackRef.current;
     const bar = barRef.current;
     const counter = counterRef.current;
-    if (!root || !scroller || !track || !bar || !counter) return;
+    if (!root || !runway || !scroller || !track || !bar || !counter) return;
 
     return runMedia(root, (c) => {
       const panels = gsap.utils.toArray<HTMLElement>("[data-g-panel]", root);
@@ -54,7 +56,6 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
           scroller.style.overflowX = "hidden";
           scroller.scrollLeft = 0;
         }
-        const touch = window.matchMedia("(pointer: coarse)").matches;
         const lastPanel = panels[panels.length - 1];
 
         // Exact travel: stop when the last card sits on the right-hand gutter (no empty space after it).
@@ -99,6 +100,21 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
         // Slide (1) then a short hold on the last card (HOLD) before the section scrolls away.
         const HOLD = 0.12;
 
+        // The section is held by CSS sticky inside a taller runway instead of a scripted pin, so the
+        // browser itself keeps it still: no one-frame jump when it locks or lets go on touch screens.
+        // Phones and upright tablets hold it centred, larger screens at the top.
+        let travel = 0;
+        let stickTop = 0;
+        const layRunway = () => {
+          travel = Math.round(distance() * (c.mobile ? 1 : 0.85) * (1 + HOLD));
+          stickTop = c.mobile ? Math.round((window.innerHeight - root.offsetHeight) / 2) : 0;
+          root.style.position = "sticky";
+          root.style.top = `${stickTop}px`;
+          runway.style.height = `${root.offsetHeight + travel}px`;
+        };
+        layRunway();
+        ScrollTrigger.addEventListener("refreshInit", layRunway);
+
         // Phone browsers grow/shrink the viewport when their address bar hides or shows. ScrollTrigger
         // ignores those height-only resizes (to avoid refresh storms), but this pin starts at
         // "center center", so a stale height made the strip start moving before the section was
@@ -127,13 +143,12 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
           defaults: { ease: "none" },
           onUpdate: updateCounter,
           scrollTrigger: {
-            trigger: root,
-            start: c.mobile ? "center center" : "top top",
-            end: () => "+=" + Math.round(distance() * (c.mobile ? 1 : 0.85) * (1 + HOLD)),
-            pin: true,
-            // Touch scrolling is already smooth (momentum); extra smoothing only makes the strip lag
-            // behind and keep moving after the section has been released.
-            scrub: touch ? true : 0.4,
+            trigger: runway,
+            start: () => `top ${stickTop}px`,
+            end: () => "+=" + travel,
+            // Scrolling is already smooth (Lenis or touch momentum); extra smoothing only makes the strip
+            // lag behind and keep moving after the section has been released.
+            scrub: true,
             invalidateOnRefresh: true,
             onUpdate: (self) => gsap.set(bar, { scaleX: Math.min(1, self.progress * (1 + HOLD)) }),
             onToggle: (self) => {
@@ -186,6 +201,10 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
 
         return () => {
           ScrollTrigger.removeEventListener("refresh", remeasure);
+          ScrollTrigger.removeEventListener("refreshInit", layRunway);
+          root.style.position = "";
+          root.style.top = "";
+          runway.style.height = "";
           window.removeEventListener("resize", onResize);
           window.clearTimeout(heightTimer);
           observer.disconnect();
@@ -230,86 +249,88 @@ export default function HorizontalGallery({ projects }: { projects: Project[] })
   }, []);
 
   return (
-    <section
-      ref={rootRef}
-      id="gallery"
-      aria-label="Project gallery"
-      className="relative z-10 overflow-hidden bg-ink-2 py-20 lg:flex lg:h-svh lg:flex-col lg:justify-between lg:py-0 lg:pb-8 lg:pt-24"
-    >
-      {/* Mobile heading (desktop heading lives inside the track) */}
-      <div className="px-gutter lg:hidden">
-        <p className="eyebrow mb-4 text-mute">Selected work — {formatIndex(projects.length)}</p>
-        <SplitText as="h2" text="Project gallery" className="display-l" />
-        <p className="mt-4 text-mute">Scroll down to explore every project.</p>
-      </div>
-
-      <div
-        ref={scrollerRef}
-        className="no-scrollbar mt-10 overflow-x-auto overscroll-x-contain scroll-px-gutter snap-x snap-mandatory lg:mt-0 lg:overflow-visible lg:snap-none"
+    <div ref={runwayRef} className="relative z-10">
+      <section
+        ref={rootRef}
+        id="gallery"
+        aria-label="Project gallery"
+        className="relative z-10 overflow-hidden bg-ink-2 py-20 lg:flex lg:h-svh lg:flex-col lg:justify-between lg:py-0 lg:pb-8 lg:pt-24"
       >
-        <div ref={trackRef} className="relative flex w-max items-center gap-5 px-gutter lg:gap-[4vw]">
-          {/* Desktop heading panel */}
-          <div data-g-heading className="hidden w-[40vw] shrink-0 lg:block">
-            <p className="eyebrow mb-6 text-mute">Selected work — {formatIndex(projects.length)}</p>
-            <SplitText as="h2" text="Project gallery" className="display-l" />
-            <p className="mt-6 max-w-xs text-mute">Keep scrolling — every project, in sequence.</p>
-          </div>
+        {/* Mobile heading (desktop heading lives inside the track) */}
+        <div className="px-gutter lg:hidden">
+          <p className="eyebrow mb-4 text-mute">Selected work — {formatIndex(projects.length)}</p>
+          <SplitText as="h2" text="Project gallery" className="display-l" />
+          <p className="mt-4 text-mute">Scroll down to explore every project.</p>
+        </div>
 
-          {projects.map((project, index) => (
-            <article
-              key={project.id}
-              data-g-panel
-              className="w-[84vw] shrink-0 snap-center lg:w-[min(54vw,calc((100svh-22rem)*1.6))]"
-            >
-              <TransitionLink href={`/work/${project.slug}`} data-cursor="view" className="block" aria-label={`${project.name} case study`}>
-                <BrowserFrame
-                  shot={project.screens.desktopHero}
-                  domain={project.domain}
-                  sizes="(min-width: 1024px) 58vw, 90vw"
-                  eager={near}
-                />
-              </TransitionLink>
+        <div
+          ref={scrollerRef}
+          className="no-scrollbar mt-10 overflow-x-auto overscroll-x-contain scroll-px-gutter snap-x snap-mandatory lg:mt-0 lg:overflow-visible lg:snap-none"
+        >
+          <div ref={trackRef} className="relative flex w-max items-center gap-5 px-gutter lg:gap-[4vw]">
+            {/* Desktop heading panel */}
+            <div data-g-heading className="hidden w-[40vw] shrink-0 lg:block">
+              <p className="eyebrow mb-6 text-mute">Selected work — {formatIndex(projects.length)}</p>
+              <SplitText as="h2" text="Project gallery" className="display-l" />
+              <p className="mt-6 max-w-xs text-mute">Keep scrolling — every project, in sequence.</p>
+            </div>
 
-              <div className="mt-5 flex items-start justify-between gap-6">
-                <div className="min-w-0">
-                  <p className="eyebrow text-mute">
-                    <span className="tabular-nums">{formatIndex(index + 1)}</span> — {project.industry}
-                  </p>
-                  <h3 className="mt-2 text-[clamp(1.6rem,2.8vw,3.25rem)] font-medium leading-none tracking-[-0.04em]">
-                    {project.name}
-                  </h3>
-                  <p className="mt-3 line-clamp-2 max-w-lg text-sm leading-relaxed text-mute">{project.summary}</p>
+            {projects.map((project, index) => (
+              <article
+                key={project.id}
+                data-g-panel
+                className="w-[84vw] shrink-0 snap-center lg:w-[min(54vw,calc((100svh-22rem)*1.6))]"
+              >
+                <TransitionLink href={`/work/${project.slug}`} data-cursor="view" className="block" aria-label={`${project.name} case study`}>
+                  <BrowserFrame
+                    shot={project.screens.desktopHero}
+                    domain={project.domain}
+                    sizes="(min-width: 1024px) 58vw, 90vw"
+                    eager={near}
+                  />
+                </TransitionLink>
+
+                <div className="mt-5 flex items-start justify-between gap-6">
+                  <div className="min-w-0">
+                    <p className="eyebrow text-mute">
+                      <span className="tabular-nums">{formatIndex(index + 1)}</span> — {project.industry}
+                    </p>
+                    <h3 className="mt-2 text-[clamp(1.6rem,2.8vw,3.25rem)] font-medium leading-none tracking-[-0.04em]">
+                      {project.name}
+                    </h3>
+                    <p className="mt-3 line-clamp-2 max-w-lg text-sm leading-relaxed text-mute">{project.summary}</p>
+                  </div>
+                  <div className="hidden shrink-0 lg:block">
+                    <MagneticButton href={`/work/${project.slug}`}>
+                      View Project <ArrowUpRight size={16} aria-hidden="true" />
+                    </MagneticButton>
+                  </div>
                 </div>
-                <div className="hidden shrink-0 lg:block">
+                <div className="mt-4 lg:hidden">
                   <MagneticButton href={`/work/${project.slug}`}>
                     View Project <ArrowUpRight size={16} aria-hidden="true" />
                   </MagneticButton>
                 </div>
-              </div>
-              <div className="mt-4 lg:hidden">
-                <MagneticButton href={`/work/${project.slug}`}>
-                  View Project <ArrowUpRight size={16} aria-hidden="true" />
-                </MagneticButton>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
 
-      {/* Progress + counter */}
-      <div className="mt-8 flex items-center gap-6 px-gutter lg:mt-0">
-        <span className="eyebrow tabular-nums text-mute">
-          <span className="inline-block overflow-hidden align-bottom">
-            <span ref={counterRef} className="inline-block text-paper">
-              01
-            </span>
-          </span>{" "}
-          / {formatIndex(projects.length)}
-        </span>
-        <span className="relative block h-px flex-1 bg-line" aria-hidden="true">
-          <span ref={barRef} className="absolute inset-0 origin-left bg-paper" style={{ transform: "scaleX(0)" }} />
-        </span>
-      </div>
-    </section>
+        {/* Progress + counter */}
+        <div className="mt-8 flex items-center gap-6 px-gutter lg:mt-0">
+          <span className="eyebrow tabular-nums text-mute">
+            <span className="inline-block overflow-hidden align-bottom">
+              <span ref={counterRef} className="inline-block text-paper">
+                01
+              </span>
+            </span>{" "}
+            / {formatIndex(projects.length)}
+          </span>
+          <span className="relative block h-px flex-1 bg-line" aria-hidden="true">
+            <span ref={barRef} className="absolute inset-0 origin-left bg-paper" style={{ transform: "scaleX(0)" }} />
+          </span>
+        </div>
+      </section>
+    </div>
   );
 }

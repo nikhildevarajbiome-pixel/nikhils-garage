@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import SplitText from "@/components/animations/SplitText";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { BrowserFrame, PhoneFrame } from "@/components/projects/DeviceFrames";
@@ -75,7 +74,12 @@ export default function FeaturedStack({ projects }: { projects: Project[] }) {
 
       if (!c.desktop) return;
 
+      // Mouse scrolling is already smoothed by Lenis: smoothing twice made the frames trail behind.
+      const scrub = window.matchMedia("(pointer: coarse)").matches ? 0.3 : true;
+
       panels.forEach((panel) => {
+        // The slot itself never sticks, so its position is always safe to measure.
+        const slot = panel.parentElement ?? panel;
         const inner = panel.querySelector("[data-panel-inner]");
         const overlay = panel.querySelector("[data-overlay]");
         const desk = panel.querySelector("[data-desktop-frame]");
@@ -92,7 +96,7 @@ export default function FeaturedStack({ projects }: { projects: Project[] }) {
         // 1) Entrance — driven by the panel sliding up the viewport.
         gsap
           .timeline({
-            scrollTrigger: { trigger: panel, start: "top 85%", end: "top 12%", scrub: 0.6 },
+            scrollTrigger: { trigger: slot, start: "top 85%", end: "top 12%", scrub },
           })
           .fromTo(maskA, { yPercent: 100 }, { yPercent: 0, ease: "none" }, 0)
           .fromTo(maskB, { yPercent: -100 }, { yPercent: 0, ease: "none" }, 0)
@@ -107,19 +111,10 @@ export default function FeaturedStack({ projects }: { projects: Project[] }) {
           .fromTo(number, { yPercent: 30, opacity: 0 }, { yPercent: 0, opacity: 1, ease: "none" }, 0)
           .fromTo(fades, { y: 36, opacity: 0 }, { y: 0, opacity: 1, ease: "none", stagger: 0.08 }, 0.1);
 
-        // 2) Pinned phase — stays put while the next panel slides over it.
-        ScrollTrigger.create({
-          trigger: panel,
-          start: "top top",
-          end: panelHeight,
-          pin: true,
-          pinSpacing: false,
-          invalidateOnRefresh: true,
-        });
-
+        // 2) Covered phase: the panel stays put (CSS sticky) while the next one slides over it.
         gsap
           .timeline({
-            scrollTrigger: { trigger: panel, start: "top top", end: panelHeight, scrub: true },
+            scrollTrigger: { trigger: slot, start: "top top", end: panelHeight, scrub: true },
           })
           .to(inner, { scale: 0.92, ease: "none" }, 0)
           .to(overlay, { opacity: 0.6, ease: "none" }, 0)
@@ -146,72 +141,73 @@ export default function FeaturedStack({ projects }: { projects: Project[] }) {
         } as CSSProperties;
 
         return (
-          <article
-            key={project.id}
-            data-panel
-            className="relative overflow-hidden lg:h-svh lg:min-h-[640px]"
-            style={style}
-          >
-            <ProjectVideo video={project.video} tint={project.colors.background} tintOpacity={0.74} />
-            <div
-              data-panel-inner
-              className="relative flex h-full flex-col px-gutter pb-14 pt-28 lg:pb-12 lg:pt-28"
+          <div key={project.id} className="panel-slot">
+            <article
+              data-panel
+              className="relative overflow-hidden motion-safe:lg:sticky motion-safe:lg:top-0 lg:h-svh lg:min-h-[640px]"
+              style={style}
             >
-              <div className="grid flex-1 grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-6">
-                {/* Copy */}
-                <div className="relative z-10 flex flex-col gap-5 lg:col-span-5">
-                  <span
-                    data-number
-                    className="block text-[clamp(5rem,17vh,11rem)] font-medium leading-[0.85] tracking-[-0.06em] tabular-nums"
-                    style={{ color: project.colors.accent }}
-                  >
-                    {formatIndex(index + 1)}
-                  </span>
-                  <p data-fade className="eyebrow opacity-70">
-                    {project.industry}
-                  </p>
-                  <SplitText
-                    as="h3"
-                    text={project.name}
-                    className="text-[clamp(2.6rem,5.4vw,7rem)] font-medium leading-[0.95] tracking-[-0.045em]"
-                  />
-                  <p data-fade className="max-w-md text-base leading-relaxed opacity-75">
-                    {project.summary}
-                  </p>
-                  <div data-fade className="mt-2 flex flex-wrap gap-3">
-                    <MagneticButton href={project.url} style={buttonStyle}>
-                      {project.linkLabel} <ArrowUpRight size={16} aria-hidden="true" />
-                    </MagneticButton>
-                    {project.featuredOnly ? null : (
-                      <MagneticButton href={`/work/${project.slug}`} style={buttonStyle}>
-                        View Case Study
-                      </MagneticButton>
-                    )}
-                  </div>
-                </div>
-
-                {/* Devices */}
-                <div className="relative lg:col-span-7">
-                  <div data-desktop-frame className="relative w-full lg:w-[min(100%,calc((100svh-12rem)*1.6))] lg:ml-auto">
-                    <BrowserFrame
-                      shot={project.screens.desktopHero}
-                      domain={project.domain}
-                      sizes="(min-width: 1024px) 56vw, 92vw"
+              <ProjectVideo video={project.video} tint={project.colors.background} tintOpacity={0.74} />
+              <div
+                data-panel-inner
+                className="relative flex h-full flex-col px-gutter pb-14 pt-28 lg:pb-12 lg:pt-28"
+              >
+                <div className="grid flex-1 grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-6">
+                  {/* Copy */}
+                  <div className="relative z-10 flex flex-col gap-5 lg:col-span-5">
+                    <span
+                      data-number
+                      className="block text-[clamp(5rem,17vh,11rem)] font-medium leading-[0.85] tracking-[-0.06em] tabular-nums"
+                      style={{ color: project.colors.accent }}
+                    >
+                      {formatIndex(index + 1)}
+                    </span>
+                    <p data-fade className="eyebrow opacity-70">
+                      {project.industry}
+                    </p>
+                    <SplitText
+                      as="h3"
+                      text={project.name}
+                      className="text-[clamp(2.6rem,5.4vw,7rem)] font-medium leading-[0.95] tracking-[-0.045em]"
                     />
+                    <p data-fade className="max-w-md text-base leading-relaxed opacity-75">
+                      {project.summary}
+                    </p>
+                    <div data-fade className="mt-2 flex flex-wrap gap-3">
+                      <MagneticButton href={project.url} style={buttonStyle}>
+                        {project.linkLabel} <ArrowUpRight size={16} aria-hidden="true" />
+                      </MagneticButton>
+                      {project.featuredOnly ? null : (
+                        <MagneticButton href={`/work/${project.slug}`} style={buttonStyle}>
+                          View Case Study
+                        </MagneticButton>
+                      )}
+                    </div>
                   </div>
-                  <div
-                    data-phone-frame
-                    className="absolute -bottom-8 left-[4%] w-[26%] max-w-[11rem] lg:-bottom-6 lg:left-[2%] lg:w-[clamp(7rem,12vw,12.5rem)] lg:max-w-none"
-                  >
-                    <PhoneFrame shot={project.screens.mobileHero} sizes="(min-width: 1024px) 13vw, 28vw" />
+
+                  {/* Devices */}
+                  <div className="relative lg:col-span-7">
+                    <div data-desktop-frame className="relative w-full lg:w-[min(100%,calc((100svh-12rem)*1.6))] lg:ml-auto">
+                      <BrowserFrame
+                        shot={project.screens.desktopHero}
+                        domain={project.domain}
+                        sizes="(min-width: 1024px) 56vw, 92vw"
+                      />
+                    </div>
+                    <div
+                      data-phone-frame
+                      className="absolute -bottom-8 left-[4%] w-[26%] max-w-[11rem] lg:-bottom-6 lg:left-[2%] lg:w-[clamp(7rem,12vw,12.5rem)] lg:max-w-none"
+                    >
+                      <PhoneFrame shot={project.screens.mobileHero} sizes="(min-width: 1024px) 13vw, 28vw" />
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Darkens as the next project covers this one */}
-            <div data-overlay aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black opacity-0" />
-          </article>
+              {/* Darkens as the next project covers this one */}
+              <div data-overlay aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black opacity-0" />
+            </article>
+          </div>
         );
       })}
     </div>

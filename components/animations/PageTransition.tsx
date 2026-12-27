@@ -94,11 +94,13 @@ async function restoreReturnPosition(y: number): Promise<void> {
 /* Curtain timings (seconds). Kept short so moving between pages feels quick. */
 const RISE = 0.55;
 const LIFT = 0.6;
+/** Same-page links further away than this many screens use the curtain instead of a long glide. */
+const LONG_JUMP = 4;
 
 /**
  * Curved curtain page transitions. The curtain rises over the current page, the route
  * changes underneath it, then it lifts away to reveal the new page.
- * Same-page hash links scroll smoothly instead of transitioning.
+ * Same-page links glide when the section is near and use the curtain when it is far.
  */
 export default function PageTransition({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -160,8 +162,39 @@ export default function PageTransition({ children }: { children: ReactNode }) {
 
       // Same page: just scroll.
       if (url.origin === window.location.origin && url.pathname === window.location.pathname) {
-        if (url.hash) scrollToTarget(url.hash);
-        else scrollToTarget(0);
+        const goal = url.hash ? document.querySelector<HTMLElement>(url.hash) : 0;
+        if (goal === null) return;
+        const distance = goal === 0 ? window.scrollY : Math.abs(goal.getBoundingClientRect().top);
+        const cover = curtainRef.current;
+        // Nearby: glide there. Far away, gliding would flash every section past in a second and a half,
+        // so the curtain covers the page while it jumps.
+        if (
+          !cover ||
+          busy.current ||
+          distance < window.innerHeight * LONG_JUMP ||
+          window.matchMedia(MQ.reduce).matches
+        ) {
+          scrollToTarget(goal);
+          return;
+        }
+        registerGsap();
+        busy.current = true;
+        const release = freezeScroll();
+        void (async () => {
+          gsap.set(cover, { visibility: "visible", y: "116vh" });
+          await new Promise<void>((done) =>
+            gsap.to(cover, { y: 0, duration: RISE, ease: "power4.inOut", onComplete: done }),
+          );
+          release();
+          scrollToTarget(goal, { immediate: true });
+          ScrollTrigger.update();
+          await nextFrame();
+          await new Promise<void>((done) =>
+            gsap.to(cover, { y: "-116vh", duration: LIFT, ease: "power4.inOut", onComplete: done }),
+          );
+          gsap.set(cover, { visibility: "hidden" });
+          busy.current = false;
+        })();
         return;
       }
 
