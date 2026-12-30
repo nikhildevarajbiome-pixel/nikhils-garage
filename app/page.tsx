@@ -6,6 +6,7 @@ import HorizontalGallery from "@/components/sections/HorizontalGallery";
 import Intro from "@/components/sections/Intro";
 import ProjectDirectory from "@/components/sections/ProjectDirectory";
 import RealEstate from "@/components/sections/RealEstate";
+import Reviews from "@/components/sections/Reviews";
 import Services from "@/components/sections/Services";
 import TechStack from "@/components/sections/TechStack";
 import { getDirectoryProjects, getFeaturedProjects, getGalleryProjects } from "@/lib/projects";
@@ -25,6 +26,7 @@ export default function HomePage() {
       </div>
       <About />
       <Services />
+      <Reviews />
       <TechStack />
       <Contact />
     </>

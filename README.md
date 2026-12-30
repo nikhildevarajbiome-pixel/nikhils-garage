@@ -96,4 +96,5 @@ a missing file leaves the original design untouched. The project colour sits ove
 - `unverifiedFeatures` lists brief items the live-site check did not find (Krishna Vaibhav: hero video, catering; SDM Car Care: before-and-after). They are not displayed.
 - Project colours are presentation colours; three were read from the sites' `theme-color` meta (Krishna Vaibhav, SDM Car Care, KN Construction).
 - Seema Enterprises uses `seemaenterpries.com` (the address confirmed by the owner).
-- No testimonials, statistics, dates or experience claims are used anywhere.
+- Client reviews live in `lib/reviews.ts`: real ones only, in the client's words. If the list is empty the section is hidden.
+- No statistics, dates or experience claims are used anywhere.
