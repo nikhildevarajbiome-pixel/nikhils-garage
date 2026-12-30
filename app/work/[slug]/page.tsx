@@ -11,7 +11,6 @@ import ProjectVideo from "@/components/projects/ProjectVideo";
 import MagneticButton from "@/components/ui/MagneticButton";
 import TransitionLink from "@/components/ui/TransitionLink";
 import { formatIndex, getNextProject, getProject, getProjects } from "@/lib/projects";
-import { getProjectReviews } from "@/lib/reviews";
 import { siteConfig } from "@/lib/site";
 
 type PageProps = { params: Promise<{ slug: string }> };
@@ -243,28 +242,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* 10 — Client review (only when there is one) */}
-      {getProjectReviews(project.slug).map((review) => (
-        <section key={review.quote} aria-label="Client review" className="px-gutter pb-[8vh] lg:pb-[11vh]">
-          <figure className="grid gap-8 lg:grid-cols-12">
-            <p className="eyebrow opacity-75 lg:col-span-3">Client review</p>
-            <Reveal className="lg:col-span-8 lg:col-start-4">
-              <blockquote className="lead text-pretty">
-                <p>“{review.quote}”</p>
-              </blockquote>
-              <figcaption className="mt-8 text-lg">
-                <span className="font-medium">{review.name}</span>
-                <span className="opacity-75">
-                  , {review.role ? `${review.role}, ` : null}
-                  {project.name}
-                </span>
-              </figcaption>
-            </Reveal>
-          </figure>
-        </section>
-      ))}
-
-      {/* 11 — Visit */}
+      {/* 10 — Visit */}
       <section aria-label="Visit website" className="px-gutter pb-[8vh] lg:pb-[11vh]">
         <div className="flex flex-col items-start justify-between gap-10 border-t border-current/20 pt-12 lg:flex-row lg:items-center">
           <SplitText as="h2" text="See it live." className={`display-l ${headingFont}`} />
