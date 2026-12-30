@@ -13,6 +13,7 @@ export interface Review {
 export const REVIEWS: Review[] = [
   {
     name: "Thaslim Arif",
+    rating: 5,
     detail: "Owner, Seema Enterprises",
     quote: `I'm Taslim, owner of Seema Enterprises. I had the pleasure of working with Nikhil Devaraj to develop two websites for our business, including a fully functional e-commerce platform.
 
@@ -33,11 +34,13 @@ Thank you for the wonderful work!`,
   },
   {
     name: "Sanath J",
+    rating: 5,
     quote:
       "Great web development service from start to finish. They understood my requirements quickly, suggested practical improvements, and handled revisions without any hassle. The site runs smoothly on both mobile and desktop.",
   },
   {
     name: "Sadharma Tech",
+    rating: 5,
     detail: "FabWoven",
     quote:
       "Nikhil did an excellent job developing our website, FabWoven, for our textile business. He understood our requirements and delivered a modern, professional, and user-friendly website that beautifully showcases our textile products. His technical expertise, creativity, attention to detail, and professionalism made the entire development process smooth. We are extremely happy with the final result and highly recommend Nikhil to anyone looking for high-quality website development services.",
