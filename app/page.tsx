@@ -24,9 +24,9 @@ export default function HomePage() {
         <RealEstate />
         <ProjectDirectory projects={getDirectoryProjects()} />
       </div>
-      <Reviews />
       <About />
       <Services />
+      <Reviews />
       <TechStack />
       <Contact />
     </>
